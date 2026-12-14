@@ -181,7 +181,7 @@ table.tbl.long thead { display: table-header-group; }
 <!-- ============================ СОДЕРЖАНИЕ ============================ -->
 <section id="toc" class="page-break toc">
   <h1>Содержание</h1>
-  <p class="small muted">Поля в квадратных скобках на титульном листе заполняются перед сдачей. Электронные приложения к записке: <a href="report-ultrasound.pdf">отчёт-презентация (PDF)</a>, <a href="us-lab.html">интерактивная УЗ-лаборатория</a>, <a href="report-ultrasound.html">HTML-версия отчёта</a>.</p>
+  <p class="small muted">Поля в квадратных скобках на титульном листе заполняются перед сдачей. Электронные приложения к записке: <a href="report-ultrasound.pdf">отчёт-презентация (PDF)</a>, <a href="us-lab.html">интерактивная 2D-лаборатория</a>, <a href="us-lab3d.html">интерактивная 3D-лаборатория</a>, <a href="report-ultrasound.html">HTML-версия отчёта</a>.</p>
   <ul class="toc-list">
     <li class="lvl0"><a href="#ref">Реферат</a></li>
     <li class="lvl0"><a href="#intro">Введение</a></li>
@@ -481,6 +481,7 @@ table.tbl.long thead { display: table-header-group; }
       <tr><td>Отчёты</td><td><code>crates/granite-core/src/us_report.rs</code></td><td>HTML-отчёт, SVG C-карты и A-скана, CSV, индекс набора</td></tr>
       <tr><td>Цифровой двойник</td><td><code>crates/granite-sim/src/ultrasound.rs</code></td><td>8 сценариев, синтез точек и A-скана, прохождение через протокол и модель сети</td></tr>
       <tr><td>Визуализация</td><td><code>crates/granite-sim/src/us_visual.rs</code></td><td>Интерактивная страница <code>us-lab.html</code>: C-карта, анимация сканирования, A-скан, сечение плиты</td></tr>
+      <tr><td>3D-визуализация</td><td><code>crates/granite-sim/src/us_visual3d.rs</code></td><td>Объёмная сцена <code>us-lab3d.html</code>: плита, C-скоба с TX/RX, платы, ESP32, ПК с C-сканом и A-сканом</td></tr>
       <tr><td>CLI двойника</td><td><code>crates/granite-sim/src/bin/granite-twin.rs</code></td><td>Команды <code>us-list</code>, <code>us-run</code>, <code>us-suite</code>, расширенный <code>selftest</code></td></tr>
       <tr><td>Хост</td><td><code>crates/granite-host/src/lib.rs</code>, <code>bin/granite-host.rs</code></td><td><code>us-listen</code> (живой UDP), <code>us-analyze</code> (CSV), <code>us-reference</code> (эталон)</td></tr>
       <tr><td>Прошивка</td><td><code>firmware/granite-firmware/src/ultrasound.rs</code>, <code>main.rs</code></td><td>Режим <code>GRANITE_MODE=ultrasound</code>, пачка на GPIO25, компаратор на GPIO34</td></tr>
@@ -534,6 +535,11 @@ table.tbl.long thead { display: table-header-group; }
     <li>карточка выбранной точки (TOF, скорость, ΔV, ΔA, амплитуда, путь) и A-скан: для контрольной точки используется сохранённый A-скан двойника, для остальных — синтез по TOF и амплитуде;</li>
     <li>анимированное сечение плиты с датчиками TX/RX, бегущей пачкой и условным изображением дефекта выбранного сценария.</li>
   </ul>
+  <p>Для наглядного представления установки в целом команда <code>us-suite</code> также формирует объёмную 3D-страницу <code>us-lab3d.html</code> (файл <code>docs/us-lab3d.html</code>). Она написана на том же встроенном программном 3D-движке на Canvas без внешних библиотек и сетевых запросов. В сцене показаны гранитная плита на двух опорах, подвижная C-скоба с пружинным прижимом и датчиками TX/RX, перемещающаяся по сетке 11×7, платы драйвера TC4427 и приёмника NE5532/LM311, плата ESP32 с анимированной линией Wi-Fi/UDP, кабели и ноутбук, на экране которого в реальном времени отображаются C-карта и A-скан выбранной точки. Камеру можно вращать и масштабировать, переключать виды («Обзор», «Плита», «Датчик», «ПК»), выбирать сценарий и клетку плиты кликом, запускать анимацию сканирования и включать режим «Рентген», показывающий трещину, пустоту, расслоение, отсутствие геля или утолщение внутри плиты. Внешний вид страницы приведён на рисунке 8.</p>
+  <figure class="fig">
+    <img src="report/us-lab3d.jpg" alt="Интерактивная 3D-лаборатория ультразвукового контроля">
+    <figcaption><b>Рисунок 8</b> — Интерактивная 3D-лаборатория (<code>us-lab3d.html</code>): плита с C-картой, подвижная C-скоба с TX/RX, аналоговые платы, ESP32 и экран ПК с C-сканом и A-сканом</figcaption>
+  </figure>
 </section>
 
 <!-- ============================ 5 РЕЗУЛЬТАТЫ ============================ -->
@@ -604,7 +610,7 @@ table.tbl.long thead { display: table-header-group; }
   <h1>Заключение</h1>
   <p>В ходе курсового проекта разработана ультразвуковая ветка системы неразрушающего контроля гранитных плит, основанная на методе сквозного прозвучивания (UPV). Обоснован переход от лазерного виброметрического канала к ультразвуковому, рассмотрены физика продольных волн, диагностические признаки дефектов, промышленные аналоги и открытые проекты, выполнено сравнение трёх схем прозвучивания и выбрана схема с двумя пьезодатчиками по обе стороны плиты.</p>
   <p>Разработаны структурная и принципиальная схемы измерительного тракта с драйвером TC4427, двухкаскадным усилителем NE5532 (около 66 дБ), компаратором LM311 и пиковым детектором на BAT85 и АЦП; предложен эскиз пружинного прижимного держателя и план сканирования по сетке 11×7; составлена поэтапная спецификация компонентов. Реализованы протокол передачи пакетов <code>Ultrasound</code> с CRC32, ядро расчёта скорости, эталона и классификатора, генерация HTML/SVG/CSV-отчётов, хост-утилиты и скелет прошивки ESP32 для режима <code>GRANITE_MODE=ultrasound</code>.</p>
-  <p>Создан цифровой двойник с восемью сценариями, который пропускает измерения через настоящий протокол и модель сети с потерями. Все 8 из 8 сценариев классифицированы верно: здоровая плита, шум и потери пакетов дают HEALTHY, трещина, пустота и расслоение — DEFECT, неверная толщина и потеря контакта — SUSPECT. Дополнительно разработана интерактивная визуализация <code>us-lab.html</code> с C-картой, анимацией сканирования, A-сканом и сечением плиты, а также подготовлены отчёт-презентация и данная пояснительная записка в HTML- и PDF-версиях.</p>
+  <p>Создан цифровой двойник с восемью сценариями, который пропускает измерения через настоящий протокол и модель сети с потерями. Все 8 из 8 сценариев классифицированы верно: здоровая плита, шум и потери пакетов дают HEALTHY, трещина, пустота и расслоение — DEFECT, неверная толщина и потеря контакта — SUSPECT. Дополнительно разработаны интерактивные 2D- и 3D-визуализации <code>us-lab.html</code> и <code>us-lab3d.html</code> (C-карта, анимация сканирования, A-скан, сечение плиты и объёмная сцена установки), а также подготовлены отчёт-презентация и данная пояснительная записка в HTML- и PDF-версиях.</p>
   <p><b>Практическая значимость</b> работы состоит в готовом программном тракте и понятной поэтапной схеме сборки недорогого учебного UPV-прибора, который может быть изготовлен на доступных компонентах. <b>Дальнейшие работы:</b> закупка этапа 1, сборка макета и bring-up по таблице 12, подключение АЦП и аппаратного захвата фронта, проведение измерений на реальном граните, обучение и уточнение классификатора по натурным данным, переход на датчики 54 кГц с прижимным держателем и, при необходимости, апгрейд до эхо-толщинометрии на TDC1000/TDC7200.</p>
 </section>
 
@@ -627,9 +633,9 @@ table.tbl.long thead { display: table-header-group; }
     <li>leacog. PLL-ultrasonic-driver // GitHub. URL: https://github.com/leacog/PLL-ultrasonic-driver (дата обращения: 14.12.2026).</li>
     <li>Yveaux. TDC1000, TDC7200 Arduino libraries // GitHub. URL: https://github.com/Yveaux/TDC1000, https://github.com/Yveaux/TDC7200 (дата обращения: 14.12.2026).</li>
     <li>Open Source Ultrasonic Anemometer // Hackaday. 06.07.2021. URL: https://hackaday.com/2021/07/06/open-source-ultrasonic-anemometer/ (дата обращения: 14.12.2026).</li>
-    <li>Рабочие материалы проекта: <code>docs/ultrasound.ru.md</code>, <code>docs/protocol.md</code>, <code>bom/ultrasound-bom.csv</code>, отчёт <code>docs/report-ultrasound.html</code> и интерактивная визуализация <code>docs/us-lab.html</code>.</li>
+    <li>Рабочие материалы проекта: <code>docs/ultrasound.ru.md</code>, <code>docs/protocol.md</code>, <code>bom/ultrasound-bom.csv</code>, отчёт <code>docs/report-ultrasound.html</code>, интерактивные визуализации <code>docs/us-lab.html</code> и <code>docs/us-lab3d.html</code>.</li>
   </ol>
-  <p class="footnote">Рисунки 1–5 выполнены автором записки в виде векторных схем; рисунки 6–7 получены автоматически по результатам прогона цифрового двойника. Номиналы аналогового тракта являются предварительными и уточняются при настройке макета.</p>
+  <p class="footnote">Рисунки 1–5 выполнены автором записки в виде векторных схем; рисунки 6–7 получены автоматически по результатам прогона цифрового двойника; рисунок 8 — снимок экрана интерактивной 3D-лаборатории. Номиналы аналогового тракта являются предварительными и уточняются при настройке макета.</p>
 </section>
 
 <!-- ============================ ПРИЛОЖЕНИЕ ============================ -->
@@ -639,7 +645,7 @@ table.tbl.long thead { display: table-header-group; }
   <pre><code># Форматирование, clippy, все тесты и самопроверка
 ./scripts/check.sh
 
-# Валидационный набор УЗ-двойника: HTML-отчёты, index.html и us-lab.html
+# Валидационный набор УЗ-двойника: HTML-отчёты, index.html, us-lab.html и us-lab3d.html
 cargo run -p granite-sim --bin granite-twin -- us-suite --out out/us-suite
 
 # Один сценарий
@@ -670,9 +676,10 @@ cargo build --release</code></pre>
     <tbody>
       <tr><td>Техническое описание УЗ-ветки</td><td><code>docs/ultrasound.ru.md</code></td></tr>
       <tr><td>Отчёт-презентация (HTML и PDF)</td><td><code>docs/report-ultrasound.html</code>, <code>docs/report-ultrasound.pdf</code></td></tr>
-      <tr><td>Интерактивная визуализация</td><td><code>docs/us-lab.html</code></td></tr>
+      <tr><td>Интерактивная визуализация (2D)</td><td><code>docs/us-lab.html</code></td></tr>
+      <tr><td>Интерактивная визуализация (3D)</td><td><code>docs/us-lab3d.html</code></td></tr>
       <tr><td>Пояснительная записка (HTML и PDF)</td><td><code>docs/zapiska-ultrasound.html</code>, <code>docs/zapiska-ultrasound.pdf</code></td></tr>
-      <tr><td>Векторные рисунки записки</td><td><code>docs/report/fig1–fig7.svg</code></td></tr>
+      <tr><td>Векторные рисунки записки</td><td><code>docs/report/fig1–fig7.svg</code>, <code>docs/report/us-lab3d.jpg</code></td></tr>
       <tr><td>Спецификация компонентов</td><td><code>bom/ultrasound-bom.csv</code></td></tr>
       <tr><td>Прошивка ESP32 (УЗ-режим)</td><td><code>firmware/granite-firmware/src/ultrasound.rs</code></td></tr>
     </tbody>

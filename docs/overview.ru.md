@@ -195,12 +195,15 @@ PCM1808, ESP32 с Wi-Fi-антенной и ноутбук. Сзади стои�
   и фото; [`zapiska-ultrasound.html`](zapiska-ultrasound.html) /
   [`zapiska-ultrasound.pdf`](zapiska-ultrasound.pdf) — заготовка пояснительной
   записки курсового (титул, введение, теория, обзор, конструкция, результаты);
-  [`us-lab.html`](us-lab.html) — интерактивная УЗ-лаборатория (C-карта,
-  анимация сканирования, A-скан, сечение плиты).
+  [`us-lab.html`](us-lab.html) — интерактивная 2D УЗ-лаборатория (C-карта,
+  анимация сканирования, A-скан, сечение плиты) и
+  [`us-lab3d.html`](us-lab3d.html) — интерактивная 3D-лаборатория (объёмная
+  плита, подвижная C-скоба с TX/RX, платы, ESP32 и экран ПК).
 
 ```bash
 cargo run -p granite-sim --bin granite-twin -- us-suite --out out/us-suite
 xdg-open out/us-suite/us-lab.html
+xdg-open out/us-suite/us-lab3d.html
 cargo run -p granite-host --bin granite-host -- us-analyze \
   --csv out/us-suite/crack/scan.csv --reference out/us-suite/healthy/reference.txt \
   --delay-ns 120 --out out/us-host-crack

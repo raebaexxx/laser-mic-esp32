@@ -177,6 +177,76 @@ fn write_scenario(out: &mut String, run: &UsScenarioRun) {
         json_string_array(&scenario.notes),
         json_string(defect_kind(&scenario.defect))
     );
+    out.push_str("\"defect\":");
+    match &scenario.defect {
+        UsDefect::None => out.push_str("{\"kind\":\"none\"}"),
+        UsDefect::Crack {
+            x_mm,
+            y_mm,
+            half_width_mm,
+            half_length_mm,
+        } => {
+            let _ = write!(
+                out,
+                "{{\"kind\":\"crack\",\"x\":{},\"y\":{},\"hw\":{},\"hl\":{}}}",
+                json_number(*x_mm),
+                json_number(*y_mm),
+                json_number(*half_width_mm),
+                json_number(*half_length_mm)
+            );
+        }
+        UsDefect::Void {
+            x_mm,
+            y_mm,
+            radius_mm,
+        } => {
+            let _ = write!(
+                out,
+                "{{\"kind\":\"void\",\"x\":{},\"y\":{},\"r\":{}}}",
+                json_number(*x_mm),
+                json_number(*y_mm),
+                json_number(*radius_mm)
+            );
+        }
+        UsDefect::Delamination {
+            x_mm,
+            y_mm,
+            radius_mm,
+        } => {
+            let _ = write!(
+                out,
+                "{{\"kind\":\"delamination\",\"x\":{},\"y\":{},\"r\":{}}}",
+                json_number(*x_mm),
+                json_number(*y_mm),
+                json_number(*radius_mm)
+            );
+        }
+        UsDefect::Thickness {
+            actual_thickness_mm,
+        } => {
+            let _ = write!(
+                out,
+                "{{\"kind\":\"thickness\",\"actual_thickness\":{}}}",
+                json_number(*actual_thickness_mm)
+            );
+        }
+        UsDefect::CouplingLoss {
+            x_mm,
+            y_mm,
+            radius_mm,
+            loss_db,
+        } => {
+            let _ = write!(
+                out,
+                "{{\"kind\":\"coupling\",\"x\":{},\"y\":{},\"r\":{},\"loss_db\":{}}}",
+                json_number(*x_mm),
+                json_number(*y_mm),
+                json_number(*radius_mm),
+                json_number(*loss_db)
+            );
+        }
+    }
+    out.push(',');
     let _ = write!(
         out,
         "\"material\":{},\"length_mm\":{},\"width_mm\":{},\"thickness_mm\":{},\"delay_ns\":{},\"reference_velocity_mps\":{},\"reference_amplitude\":{},",
@@ -266,7 +336,7 @@ fn write_scenario(out: &mut String, run: &UsScenarioRun) {
     out.push_str("]}");
 }
 
-fn lab_json(runs: &[UsScenarioRun]) -> String {
+pub(crate) fn lab_json(runs: &[UsScenarioRun]) -> String {
     let matched = runs
         .iter()
         .filter(|run| {
@@ -421,6 +491,7 @@ const BODY: &str = r##"
     <div class="eyebrow">Цифровой двойник · ультразвуковой контроль · сквозное прозвучивание (UPV)</div>
     <h1>Интерактивная лаборатория ультразвукового контроля гранитных плит</h1>
     <p>Выберите сценарий, включите анимацию сканирования и проследите, как по время пролёта и амплитуде первого прихода строятся C-карта, вердикт и акустический образ дефекта. Все данные — реальный прогон цифрового двойника через протокол и классификатор.</p>
+    <p style="margin-top:10px"><a href="us-lab3d.html" style="color:#fff;font-weight:700;text-decoration:underline">Открыть 3D-лабораторию: плита, датчики, платы и ПК в объёмной сцене →</a></p>
     <div class="hero-stats" id="hero-stats"></div>
   </div>
 </header>

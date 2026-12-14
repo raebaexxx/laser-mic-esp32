@@ -23,6 +23,7 @@ pub mod signal;
 pub mod suite;
 pub mod ultrasound;
 pub mod us_visual;
+pub mod us_visual3d;
 pub mod visual;
 
 pub use defect::{Defect, DefectKind};

@@ -611,7 +611,7 @@ pub fn render_us_suite_html(title: &str, entries: &[UsSuiteEntry], matched: usiz
     write!(html, "<style>{CSS}</style></head><body>").unwrap();
     write!(
         html,
-        "<header><div class=\"inner\"><h1>{}</h1><p>Цифровой двойник ультразвукового контроля: {} из {} сценариев распознаны верно. <a href=\"us-lab.html\" style=\"color:#fff;font-weight:700\">Открыть интерактивную УЗ-лабораторию →</a></p></div></header><main><section class=\"card\"><table><thead><tr><th>Сценарий</th><th>Название</th><th>Ожидается</th><th>Получено</th><th class=\"num\">Балл</th><th class=\"num\">V ср., м/с</th><th class=\"num\">Точек</th><th>Отчёт</th></tr></thead><tbody>",
+        "<header><div class=\"inner\"><h1>{}</h1><p>Цифровой двойник ультразвукового контроля: {} из {} сценариев распознаны верно. <a href=\"us-lab.html\" style=\"color:#fff;font-weight:700\">Интерактивная УЗ-лаборатория →</a> · <a href=\"us-lab3d.html\" style=\"color:#fff;font-weight:700\">3D-лаборатория →</a></p></div></header><main><section class=\"card\"><table><thead><tr><th>Сценарий</th><th>Название</th><th>Ожидается</th><th>Получено</th><th class=\"num\">Балл</th><th class=\"num\">V ср., м/с</th><th class=\"num\">Точек</th><th>Отчёт</th></tr></thead><tbody>",
         escape(title),
         matched,
         entries.len()

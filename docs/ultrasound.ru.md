@@ -8,9 +8,10 @@
 
 > **Готовые документы:** [отчёт-презентация HTML](report-ultrasound.html)
 > ([PDF](report-ultrasound.pdf)), [пояснительная записка курсового](zapiska-ultrasound.pdf)
-> ([HTML](zapiska-ultrasound.html)) и [интерактивная УЗ-лаборатория](us-lab.html).
-> Страница `us-lab.html` также генерируется командой `us-suite` в
-> `out/us-suite/us-lab.html`; все PDF и `docs/us-lab.html` пересобираются
+> ([HTML](zapiska-ultrasound.html)) и интерактивные визуализации
+> [2D-лаборатория](us-lab.html) и [3D-лаборатория](us-lab3d.html).
+> Страницы `us-lab.html` и `us-lab3d.html` также генерируются командой `us-suite` в
+> `out/us-suite/`; все PDF и `docs/us-lab*.html` пересобираются
 > скриптом `scripts/build-docs.sh`.
 
 > **Коротко.** Делаем ультразвуковой контроль методом **сквозного
@@ -215,6 +216,7 @@ TDC7200, 55 пс).  Это апгрейд 3-й очереди после раб�
 | Отчёты УЗ | `crates/granite-core/src/us_report.rs` | HTML-отчёт, SVG C-карты и A-скана, CSV, индекс набора |
 | Двойник УЗ | `crates/granite-sim/src/ultrasound.rs` | 8 сценариев, синтез точек и A-скана, пакеты через протокол/сеть, 8/8 валидация |
 | Визуализация УЗ | `crates/granite-sim/src/us_visual.rs` | Самодостаточная страница `us-lab.html`: C-карта, анимация сканирования, A-скан, сечение плиты |
+| 3D-визуализация УЗ | `crates/granite-sim/src/us_visual3d.rs` | Самодостаточная страница `us-lab3d.html`: объёмная сцена с плитой, C-скобой TX/RX, платами, ESP32 и ПК |
 | CLI двойника | `crates/granite-sim/src/bin/granite-twin.rs` | `us-list`, `us-run`, `us-suite`, расширенный `selftest` |
 | Хост | `crates/granite-host/src/lib.rs`, `bin/granite-host.rs` | `us-listen` (UDP), `us-analyze` (CSV), `us-reference` (CSV→эталон) |
 | Прошивка | `firmware/granite-firmware/src/ultrasound.rs`, `main.rs` | режим `GRANITE_MODE=ultrasound`: пачка на GPIO25, захват компаратора GPIO34 |
@@ -258,11 +260,11 @@ score   = clamp(0.9·score_v + 0.7·score_a, 0, 100)
 ### 5.5 Примеры команд
 
 ```bash
-# Валидационный набор УЗ-двойника (HTML-отчёты, index.html и us-lab.html)
+# Валидационный набор УЗ-двойника (HTML-отчёты, index.html, us-lab.html и us-lab3d.html)
 cargo run -p granite-sim --bin granite-twin -- us-suite --out out/us-suite
 cargo run -p granite-sim --bin granite-twin -- us-run --scenario crack --out out/us-crack
 
-# Пересобрать docs/us-lab.html и оба PDF (нужен WeasyPrint)
+# Пересобрать docs/us-lab*.html и оба PDF (нужен WeasyPrint)
 ./scripts/build-docs.sh
 
 # Офлайн-анализ CSV и построение эталона из здорового скана

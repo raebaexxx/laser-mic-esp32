@@ -88,7 +88,8 @@ tr.hi td { background: #f2f8ff; }
   background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px;
   margin: 12px 0 18px;
 }
-.figure svg { width: 100%; height: auto; display: block; }
+.figure svg, .figure img { width: 100%; height: auto; display: block; }
+.figure img { border-radius: 10px; }
 .figure figcaption { color: var(--muted); font-size: 13px; margin-top: 10px; }
 .photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 14px 0; }
 figure.photo { margin: 0; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
@@ -163,7 +164,7 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
 
 <section class="card" id="toc">
   <h2>Содержание</h2>
-  <p class="small muted">Версии документа: эта HTML-презентация · <a href="report-ultrasound.pdf">PDF</a> · <a href="us-lab.html">интерактивная УЗ-лаборатория</a> · <a href="zapiska-ultrasound.pdf">пояснительная записка (PDF)</a>.</p>
+  <p class="small muted">Версии документа: эта HTML-презентация · <a href="report-ultrasound.pdf">PDF</a> · <a href="us-lab.html">интерактивная 2D-лаборатория</a> · <a href="us-lab3d.html">интерактивная 3D-лаборатория</a> · <a href="zapiska-ultrasound.pdf">пояснительная записка (PDF)</a>.</p>
   <ol class="toc">
     <li><a href="#summary">Коротко для напарника</a></li>
     <li><a href="#why">Почему УЗ вместо лазера</a></li>
@@ -923,7 +924,7 @@ E_d = ρ·Vp²·(1+ν)(1−2ν)/(1−ν)  — динамический моду�
       <tr><td>coupling-loss</td><td><span class="badge suspect">SUSPECT</span></td><td><span class="badge suspect">SUSPECT</span></td><td class="num">36.7</td><td class="num">4716</td><td class="num">77/77</td></tr>
     </tbody>
   </table>
-  <p class="small muted">Скорость указана как средняя по достоверным точкам; локальные аномалии (трещина, пустота, расслоение) видны на C-карте и в худших точках. 8/8 — проверка программного тракта, а не замена испытаниям на реальном граните. Интерактивная визуализация: <a href="us-lab.html"><code>us-lab.html</code></a> (выбор сценария, анимация сканирования, C-карта, A-скан и сечение плиты; генерируется командой <code>us-suite</code>).</p>
+  <p class="small muted">Скорость указана как средняя по достоверным точкам; локальные аномалии (трещина, пустота, расслоение) видны на C-карте и в худших точках. 8/8 — проверка программного тракта, а не замена испытаниям на реальном граните. Интерактивная визуализация: <a href="us-lab.html"><code>us-lab.html</code></a> (выбор сценария, анимация сканирования, C-карта, A-скан и сечение плиты) и <a href="us-lab3d.html"><code>us-lab3d.html</code></a> (объёмная 3D-сцена: плита, подвижная C-скоба с TX/RX, аналоговые платы, ESP32 и экран ПК); обе страницы генерируются командой <code>us-suite</code>.</p>
 
   <div class="grid2">
     <figure class="figure">
@@ -936,8 +937,13 @@ E_d = ρ·Vp²·(1+ν)(1−2ν)/(1−ν)  — динамический моду�
     </figure>
   </div>
 
+  <figure class="figure">
+    <img src="report/us-lab3d.jpg" alt="Интерактивная 3D-лаборатория ультразвукового контроля">
+    <figcaption>Рис. 8. Интерактивная 3D-лаборатория (<code>us-lab3d.html</code>): плита на стенде, подвижная C-скоба с датчиками TX/RX, платы драйвера и приёмника, ESP32 с анимированным Wi-Fi/UDP и экран ПК с живыми C-сканом и A-сканом. Камеру можно вращать, сценарий переключается, кнопка «Сканирование» запускает проход по сетке, а «Рентген» показывает дефект внутри плиты.</figcaption>
+  </figure>
+
   <h3>Команды</h3>
-  <pre><code># Валидационный набор УЗ-двойника (HTML-отчёты, index.html и us-lab.html)
+  <pre><code># Валидационный набор УЗ-двойника (HTML-отчёты, index.html, us-lab.html и us-lab3d.html)
 cargo run -p granite-sim --bin granite-twin -- us-suite --out out/us-suite
 
 # Один сценарий
@@ -963,6 +969,7 @@ cargo run -p granite-host --bin granite-host -- us-listen \
       <tr><td>Отчёты</td><td><code>crates/granite-core/src/us_report.rs</code> — HTML, SVG C-карты и A-скана, CSV</td></tr>
       <tr><td>Цифровой двойник</td><td><code>crates/granite-sim/src/ultrasound.rs</code> — 8 сценариев, сетка, шум, сеть, A-скан</td></tr>
       <tr><td>Интерактивная визуализация</td><td><code>crates/granite-sim/src/us_visual.rs</code> — <code>us-lab.html</code>: C-карта, анимация сканирования, A-скан, сечение плиты</td></tr>
+      <tr><td>3D-визуализация</td><td><code>crates/granite-sim/src/us_visual3d.rs</code> — <code>us-lab3d.html</code>: объёмная сцена с плитой, C-скобой, платами, ESP32 и ПК</td></tr>
       <tr><td>CLI</td><td><code>crates/granite-sim/src/bin/granite-twin.rs</code> (<code>us-list/us-run/us-suite</code>), <code>crates/granite-host/src/bin/granite-host.rs</code> (<code>us-listen/us-analyze/us-reference</code>)</td></tr>
       <tr><td>Прошивка</td><td><code>firmware/granite-firmware/src/ultrasound.rs</code>, режим <code>GRANITE_MODE=ultrasound</code> в <code>main.rs</code></td></tr>
       <tr><td>Документация</td><td><code>docs/ultrasound.ru.md</code>, этот отчёт, <code>bom/ultrasound-bom.csv</code>, <code>docs/protocol.md</code></td></tr>

@@ -49,6 +49,7 @@ transport, analysis and reporting chain end-to-end.
 | Ultrasound branch: protocol, UPV analysis, C-scan, host CLI | Implemented and unit-tested |
 | Ultrasound digital twin (`us-suite`) | Implemented; 8/8 validation scenarios pass |
 | Interactive ultrasound lab (`us-lab.html`) | Implemented; C-scan, animated probe pass, A-scan, cross-section |
+| Interactive 3D ultrasound lab (`us-lab3d.html`) | Implemented; orbitable 3D bench, moving C-clamp with TX/RX, electronics, ESP32, laptop screen |
 | Ultrasound report and coursework note (HTML + PDF) | Generated in `docs/`; rebuild with `./scripts/build-docs.sh` |
 | ESP32 firmware — laser I2S mode (Rust, ESP-IDF) | Compiles and links with ESP-IDF v5.5; not yet flashed on hardware |
 | ESP32 firmware — ultrasound mode skeleton | Source added (`GRANITE_MODE=ultrasound`); not yet compiled/flashed on hardware |
@@ -62,9 +63,12 @@ needs the Xtensa ESP-IDF toolchain.
 > for the working notes, [`docs/report-ultrasound.html`](docs/report-ultrasound.html)
 > / [`docs/report-ultrasound.pdf`](docs/report-ultrasound.pdf) for the illustrated
 > report, [`docs/zapiska-ultrasound.pdf`](docs/zapiska-ultrasound.pdf) for the
-> coursework explanatory note, and [`docs/us-lab.html`](docs/us-lab.html) for the
-> interactive UPV lab (C-scan, animated scanning, A-scan, slab cross-section).
-> The lab is also written by `us-suite` to `out/us-suite/us-lab.html`:
+> coursework explanatory note, [`docs/us-lab.html`](docs/us-lab.html) for the
+> 2D interactive UPV lab (C-scan, animated scanning, A-scan, slab cross-section)
+> and [`docs/us-lab3d.html`](docs/us-lab3d.html) for the 3D laboratory (orbitable
+> granite slab, moving TX/RX C-clamp, analog boards, ESP32 with Wi-Fi packets and
+> a laptop screen with live C-scan/A-scan). Both labs are also written by
+> `us-suite` to `out/us-suite/us-lab.html` and `out/us-suite/us-lab3d.html`:
 > `cargo run -p granite-sim --bin granite-twin -- us-suite --out out/us-suite`.
 
 ---
@@ -123,9 +127,10 @@ See [`docs/ultrasound.ru.md`](docs/ultrasound.ru.md) for the physics, analog
 front-end, BOM and bring-up plan, open
 [`docs/report-ultrasound.html`](docs/report-ultrasound.html) (or the
 [PDF](docs/report-ultrasound.pdf)) for the illustrated report, read the
-[coursework note](docs/zapiska-ultrasound.pdf), and open
-[`docs/us-lab.html`](docs/us-lab.html) (or `out/us-suite/us-lab.html`) for the
-interactive UPV lab.  To regenerate the twin, the lab copy and both PDFs:
+[coursework note](docs/zapiska-ultrasound.pdf), open
+[`docs/us-lab.html`](docs/us-lab.html) for the 2D lab and
+[`docs/us-lab3d.html`](docs/us-lab3d.html) for the 3D lab (both also appear in
+`out/us-suite/`).  To regenerate the twin, the labs and both PDFs:
 
 ```bash
 ./scripts/build-docs.sh   # needs WeasyPrint; see the script header
@@ -296,7 +301,8 @@ docs/
   report-ultrasound.html  illustrated report for the paired course project
   report-ultrasound.pdf   printable PDF version of the report
   report/fig*.svg     standalone vector figures used by the report and note
-  us-lab.html         interactive UPV lab: C-scan, A-scan, probe animation
+  us-lab.html         interactive 2D UPV lab: C-scan, A-scan, probe animation
+  us-lab3d.html       interactive 3D UPV lab: slab, C-clamp, boards, ESP32, laptop
   zapiska-ultrasound.html / .pdf  coursework explanatory note (RU)
   calibration.md      reference measurement and tap procedure
   roadmap.md          bring-up plan and future work

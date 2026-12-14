@@ -232,6 +232,7 @@ pub struct UsSuiteResult {
     pub entries: Vec<UsSuiteEntry>,
     pub index_path: PathBuf,
     pub lab_path: PathBuf,
+    pub lab3d_path: PathBuf,
     pub matched: usize,
 }
 
@@ -920,10 +921,13 @@ pub fn run_suite(
     .map_err(|error| error.to_string())?;
     let lab_path = options.output_dir.join("us-lab.html");
     crate::us_visual::write_us_lab(&runs, &lab_path).map_err(|error| error.to_string())?;
+    let lab3d_path = options.output_dir.join("us-lab3d.html");
+    crate::us_visual3d::write_us_lab3d(&runs, &lab3d_path).map_err(|error| error.to_string())?;
     Ok(UsSuiteResult {
         entries,
         index_path,
         lab_path,
+        lab3d_path,
         matched,
     })
 }
