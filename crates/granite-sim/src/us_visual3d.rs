@@ -368,7 +368,7 @@ const JS: &str = r##"
     overview: { yaw: -1.02, pitch: 0.40, dist: 315, tx: 6, ty: -4, tz: 46 },
     plate: { yaw: -1.0, pitch: 0.78, dist: 188, tx: 0, ty: 0, tz: 56 },
     probe: { yaw: -0.95, pitch: 0.25, dist: 118, tx: 0, ty: 0, tz: 56 },
-    laptop: { yaw: -1.99, pitch: 0.17, dist: 112, tx: 100, ty: -48, tz: 64 }
+    laptop: { yaw: -1.57, pitch: 0.12, dist: 98, tx: 100, ty: -36, tz: 60 }
   };
 
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
@@ -410,7 +410,8 @@ const JS: &str = r##"
   }
 
   // ------------------------------------------------------------- draw queue
-  let queue = [], overlay = [], labels = [], cellHits = [];
+  let queue = [], underQueue = [], overlay = [], labels = [], cellHits = [], targetQueue = null;
+  function pushItem(item) { (targetQueue || queue).push(item); }
   function qface(points, fill, edge, lw, forceZ, zBias) {
     const pp = [];
     let z = 0;
@@ -423,7 +424,7 @@ const JS: &str = r##"
     z /= points.length;
     if (forceZ !== undefined && forceZ !== null) z = forceZ;
     if (zBias) z -= zBias;
-    queue.push({
+    pushItem({
       z: z,
       draw() {
         ctx.beginPath();
@@ -445,7 +446,7 @@ const JS: &str = r##"
     const p = project(a), q = project(b);
     if (!p || !q) return;
     const z = (forceZ !== undefined && forceZ !== null) ? forceZ : (p[2] + q[2]) / 2;
-    queue.push({
+    pushItem({
       z: z,
       draw() {
         ctx.strokeStyle = color;
@@ -472,7 +473,7 @@ const JS: &str = r##"
     if (count < 2) return null;
     z /= count;
     if (forceZ !== undefined && forceZ !== null) z = forceZ;
-    queue.push({
+    pushItem({
       z: z,
       draw() {
         ctx.save();
@@ -489,12 +490,12 @@ const JS: &str = r##"
     });
     return pp;
   }
-  function qdot(p, radius, color, glow) {
+  function qdot(p, radius, color, glow, zBias) {
     const s = project(p);
     if (!s) return;
     const r = Math.max(0.9, radius * focal / s[2]);
-    queue.push({
-      z: s[2],
+    pushItem({
+      z: s[2] - (zBias || 0),
       draw() {
         if (glow) { ctx.shadowColor = color; ctx.shadowBlur = glow; }
         ctx.fillStyle = color;
@@ -644,19 +645,18 @@ const JS: &str = r##"
     for (let x = -120; x <= 120; x += 60) {
       qline([x, -100, BENCH_TOP + 0.03], [x, 100, BENCH_TOP + 0.03], 'rgba(120, 160, 200, .07)', 1);
     }
-    // Two rubber rails support the slab and leave the underside open for RX.
-    box(0, -33, BENCH_TOP, 118, 3.4, 10, [20, 25, 34], 'rgba(120, 160, 200, .16)');
-    box(0, 33, BENCH_TOP, 118, 3.4, 10, [20, 25, 34], 'rgba(120, 160, 200, .16)');
+    // Four rubber pads support the slab at the corners and leave the
+    // underside open for the RX probe and the lower clamp arm.
+    box(-48, -32, BENCH_TOP, 7, 6, 10, [20, 25, 34], 'rgba(120, 160, 200, .16)');
+    box(48, -32, BENCH_TOP, 7, 6, 10, [20, 25, 34], 'rgba(120, 160, 200, .16)');
+    box(-48, 32, BENCH_TOP, 7, 6, 10, [20, 25, 34], 'rgba(120, 160, 200, .16)');
+    box(48, 32, BENCH_TOP, 7, 6, 10, [20, 25, 34], 'rgba(120, 160, 200, .16)');
   }
 
   const SCREEN = (function () {
-    const u = norm([0.914, -0.406, 0]);
-    const c = [100, -48, 64];
-    const hw = 22, hh = 13.5;
-    function pt(su, sv) {
-      return [c[0] + u[0] * su, c[1] + u[1] * su, c[2] + sv];
-    }
-    return [pt(-hw, -hh), pt(hw, -hh), pt(hw, hh), pt(-hw, hh)];
+    // Axis-aligned screen facing the front of the bench (-Y).
+    const x0 = 78, x1 = 122, y = -36, z0 = 48, z1 = 72;
+    return [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]];
   })();
 
   function drawElectronics(sc) {
@@ -691,21 +691,21 @@ const JS: &str = r##"
     box(-63, -65, BENCH_TOP + 1.6, 3, 3, 1.8, [160, 120, 60]);
     label([-54, -76, BENCH_TOP + 8], 'TC4427 → NE5532 ×2 → LM311', '#9fe8ff');
 
-    // Laptop base and bezel.
-    box(100, -48, BENCH_TOP + 0.5, 50, 28, 1.6, [28, 34, 46], 'rgba(130, 170, 210, .16)');
-    box(100, -42, BENCH_TOP + 2.1, 34, 16, 0.35, [15, 21, 31]);
-    box(100, -62, BENCH_TOP + 2.1, 18, 8, 0.35, [20, 27, 39]);
-    box(100, -48, BENCH_TOP + 2.1, 44, 3, 0.5, [38, 46, 60]);
+    // Laptop base aligned with the axis-aligned screen plane at y = -36.
+    box(100, -48, BENCH_TOP + 0.5, 46, 28, 1.6, [28, 34, 46], 'rgba(130, 170, 210, .16)');
+    box(100, -49, BENCH_TOP + 2.1, 36, 16, 0.35, [15, 21, 31]);
+    box(100, -61, BENCH_TOP + 2.1, 18, 6, 0.35, [20, 27, 39]);
+    box(100, -36, BENCH_TOP + 2.1, 46, 2.4, 2.8, [40, 46, 58], 'rgba(130, 170, 210, .16)');
     const bezel = SCREEN.map((p) => {
-      const cx = 100, cy = -48, cz = 64;
-      return [cx + (p[0] - cx) * 1.07, cy + (p[1] - cy) * 1.07, cz + (p[2] - cz) * 1.06];
+      const cx = 100, cz = 60;
+      return [cx + (p[0] - cx) * 1.06, p[1] + 0.15, cz + (p[2] - cz) * 1.08];
     });
     qface(bezel, '#0a121e', '#2b425c', 1.2, undefined, 0.1);
-    label([100, -48, 80], 'ПК · анализ и отчёт', '#4cc9f0');
+    label([100, -36, 77], 'ПК · анализ и отчёт', '#4cc9f0');
 
     const p1 = project(SCREEN[0]), p2 = project(SCREEN[1]);
     if (p1 && p2) {
-      queue.push({
+      pushItem({
         z: (p1[2] + p2[2]) / 2 - 0.8,
         draw() { drawLaptopScreen(sc); }
       });
@@ -720,6 +720,57 @@ const JS: &str = r##"
     const x0 = SLAB_X0, x1 = SLAB_X1, y0 = SLAB_Y0, y1 = SLAB_Y1;
     const dx = (x1 - x0) / sc.columns;
     const dy = (y1 - y0) / sc.rows;
+    // Slab sides and their granite speckles live in the lower layer so they
+    // can never overpaint the scan grid on the top face.
+    function slabSide(corners, fill, edge, specklePoint, count, offset) {
+      const pp = corners.map(project);
+      if (pp.some((v) => !v)) return;
+      const z = (pp[0][2] + pp[1][2] + pp[2][2] + pp[3][2]) / 4;
+      const pts = [];
+      for (let i = 0; i < count; i++) {
+        const s = sideSpeckles[(i * 7 + offset) % sideSpeckles.length];
+        pts.push([specklePoint(s[0], s[1]), s[2] > 0.5]);
+      }
+      pushItem({
+        z: z,
+        draw() {
+          ctx.beginPath();
+          ctx.moveTo(pp[0][0], pp[0][1]);
+          for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i][0], pp[i][1]);
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.strokeStyle = edge;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+          for (const item of pts) {
+            const sp = project(item[0]);
+            if (!sp) continue;
+            const rr = Math.max(0.65, 0.16 * focal / sp[2]);
+            ctx.fillStyle = item[1] ? 'rgba(225,215,205,.30)' : 'rgba(25,22,20,.36)';
+            ctx.beginPath();
+            ctx.arc(sp[0], sp[1], rr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
+    }
+    targetQueue = underQueue;
+    slabSide([[x0, y0, SLAB_Z0], [x1, y0, SLAB_Z0], [x1, y0, top], [x0, y0, top]],
+      rgb([104, 97, 90]), 'rgba(8,14,22,.45)',
+      (u, v) => [x0 + u * (x1 - x0), y0 - 0.02, SLAB_Z0 + v * h], 38, 0);
+    slabSide([[x0, y1, SLAB_Z0], [x1, y1, SLAB_Z0], [x1, y1, top], [x0, y1, top]],
+      rgb([72, 67, 62]), 'rgba(8,14,22,.45)',
+      (u, v) => [x1 - u * (x1 - x0), y1 + 0.02, SLAB_Z0 + v * h], 20, 5);
+    slabSide([[x1, y0, SLAB_Z0], [x1, y1, SLAB_Z0], [x1, y1, top], [x1, y0, top]],
+      rgb([88, 82, 76]), 'rgba(8,14,22,.45)',
+      (u, v) => [x1 + 0.02, y0 + u * (y1 - y0), SLAB_Z0 + v * h], 22, 11);
+    slabSide([[x0, y0, SLAB_Z0], [x0, y1, SLAB_Z0], [x0, y1, top], [x0, y0, top]],
+      rgb([80, 75, 69]), 'rgba(8,14,22,.45)',
+      (u, v) => [x0 - 0.02, y1 - u * (y1 - y0), SLAB_Z0 + v * h], 18, 17);
+    qline([x0, y0, SLAB_Z0], [x1, y0, SLAB_Z0], 'rgba(8, 14, 22, .55)', 1);
+    targetQueue = null;
+
     // Base granite top, one slightly grained patch per scan cell.
     for (let row = 0; row < sc.rows; row++) {
       for (let col = 0; col < sc.columns; col++) {
@@ -730,24 +781,12 @@ const JS: &str = r##"
         qface([[ax, ay, top], [bx, ay, top], [bx, by, top], [ax, by, top]], rgb(base), 'rgba(255,255,255,0.035)', 0.5);
       }
     }
-    // Sides.
-    const sideA = rgb([104, 97, 90]), sideB = rgb([88, 82, 76]), sideC = rgb([72, 67, 62]);
-    qface([[x0, y0, SLAB_Z0], [x1, y0, SLAB_Z0], [x1, y0, top], [x0, y0, top]], sideA, 'rgba(8,14,22,.45)', 0.8);
-    qface([[x0, y1, SLAB_Z0], [x1, y1, SLAB_Z0], [x1, y1, top], [x0, y1, top]], sideC, 'rgba(8,14,22,.45)', 0.8);
-    qface([[x1, y0, SLAB_Z0], [x1, y1, SLAB_Z0], [x1, y1, top], [x1, y0, top]], sideB, 'rgba(8,14,22,.45)', 0.8);
-    qface([[x0, y0, SLAB_Z0], [x0, y1, SLAB_Z0], [x0, y1, top], [x0, y0, top]], sideC, 'rgba(8,14,22,.45)', 0.8);
     qline([x0, y0, top], [x1, y0, top], 'rgba(230, 240, 250, .22)', 1);
-    qline([x0, y0, SLAB_Z0], [x1, y0, SLAB_Z0], 'rgba(8, 14, 22, .5)', 1);
-    // Granite texture speckles.
+    // Top granite texture speckles.
     for (let i = 0; i < topSpeckles.length; i++) {
       const s = topSpeckles[i];
       qdot([x0 + s[0] * (x1 - x0), y0 + s[1] * (y1 - y0), top + 0.025],
         0.20, s[2] > 0.5 ? 'rgba(240,232,222,.30)' : 'rgba(40,35,30,.32)');
-    }
-    for (let i = 0; i < sideSpeckles.length; i++) {
-      const s = sideSpeckles[i];
-      qdot([x0 + s[0] * (x1 - x0), y0 - 0.02, SLAB_Z0 + s[1] * h],
-        0.18, s[2] > 0.5 ? 'rgba(225,215,205,.26)' : 'rgba(25,22,20,.34)');
     }
 
     const total = sc.columns * sc.rows;
@@ -843,7 +882,7 @@ const JS: &str = r##"
       const cz = (SLAB_Z0 + top) / 2;
       const center = project([cx, cy, cz]);
       if (!center) return;
-      queue.push({
+      pushItem({
         z: center[2] - 2.6,
         draw() {
           const rings = [
@@ -905,7 +944,7 @@ const JS: &str = r##"
       }
       const c = project([cx, cy, top + 0.08]);
       if (c) {
-        queue.push({
+        pushItem({
           z: c[2] - 2.2,
           draw() {
             const pp = pts.map(project);
@@ -967,17 +1006,23 @@ const JS: &str = r##"
     cylinder(px, py, bottom - 7.8, bottom - 1.25, 4.3, [24, 98, 76], 'rgba(140, 235, 190, .28)');
     cylinder(px, py, bottom - 9.1, bottom - 7.8, 1.55, [24, 30, 42], 'rgba(150, 180, 210, .3)');
 
-    // C-clamp frame moving with the probe pair.
-    const spineX = px + 8.4;
-    box(spineX, py, bottom - 8.4, 1.8, 3.2, (top + 8.4) - (bottom - 8.4), steelDark, 'rgba(160, 190, 220, .22)');
-    box(px + 4.3, py, top + 6.9, 8.9, 2.8, 1.4, steel, 'rgba(190, 215, 240, .25)');
-    box(px + 4.3, py, bottom - 8.3, 8.9, 2.8, 1.4, steel, 'rgba(190, 215, 240, .25)');
+    // C-clamp frame: the spine stays outside the front edge of the slab so
+    // it never pierces the plate, while the two arms reach the current point.
+    const spineY = SLAB_Y0 - 14;
+    const span = Math.abs(py - spineY) + 1.2;
+    const midY = (py + spineY) / 2;
+    box(px, spineY, bottom - 8.4, 3.0, 2.4, (top + 8.4) - (bottom - 8.4), steelDark, 'rgba(160, 190, 220, .24)');
+    box(px, midY, top + 6.9, 3.0, span, 1.4, steel, 'rgba(190, 215, 240, .25)');
+    box(px, midY, bottom - 8.3, 3.0, span, 1.4, steel, 'rgba(190, 215, 240, .25)');
     const spring = [];
-    for (let i = 0; i <= 10; i++) {
-      const t = i / 10;
-      spring.push([px + 1.2 + t * 5.8, py + (i % 2 ? 1.3 : -1.3), top + 8.7]);
+    const sy0 = spineY + 3.5, sy1 = py - 2.5;
+    if (sy1 > sy0) {
+      for (let i = 0; i <= 10; i++) {
+        const t = i / 10;
+        spring.push([px + (i % 2 ? 1.35 : -1.35), sy0 + t * (sy1 - sy0), top + 9.0]);
+      }
+      qpoly(spring, 'rgba(200, 212, 224, .85)', 1.5);
     }
-    qpoly(spring, 'rgba(200, 212, 224, .85)', 1.5);
 
     label([px, py, top + 12], 'TX 54 кГц', '#7fe3ff');
     label([px, py, bottom - 12], 'RX', '#7ef0cb');
@@ -1323,18 +1368,24 @@ const JS: &str = r##"
     background();
     floorGrid();
     queue = [];
+    underQueue = [];
     overlay = [];
     labels = [];
     cellHits = [];
+    targetQueue = null;
     if (!scenes.length) return;
     const sc = scenario();
+    targetQueue = underQueue;
     drawWall();
     drawBench();
+    targetQueue = null;
     drawElectronics(sc);
     drawSlab(sc);
     drawDefect(sc, slabTop(sc));
     drawProbes(sc);
     drawCables(sc);
+    underQueue.sort((a, b) => b.z - a.z);
+    for (const item of underQueue) item.draw();
     queue.sort((a, b) => b.z - a.z);
     for (const item of queue) item.draw();
     for (const fn of overlay) fn();
@@ -1709,7 +1760,11 @@ const JS: &str = r##"
   window.__USLAB3D = {
     state: state, scenes: scenes, cam: cam, goal: goal, project: project,
     selectScenario: selectScenario, setView: applyViewTarget, renderHud: renderHud,
-    getCellHits: () => cellHits
+    getCellHits: () => cellHits,
+    getLabels: () => labels.map((item) => {
+      const p = project(item.p);
+      return p ? { text: item.text, x: p[0], y: p[1] } : null;
+    }).filter(Boolean)
   };
 })();
 "##;
