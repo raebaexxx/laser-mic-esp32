@@ -1,0 +1,110 @@
+<svg viewBox="0 0 1020 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Структурная схема системы" font-family="DejaVu Sans, Arial, sans-serif" width="1020" height="590"><style>
+.chart-title{fill:#17212b;font-size:14px;font-weight:600;font-family:'DejaVu Sans',Arial,sans-serif}
+.axis{stroke:#9aa8b6;stroke-width:1}
+.axis-label{fill:#5d6b7a;font-size:12px;font-family:'DejaVu Sans',Arial,sans-serif}
+.scan-cell{stroke:#ffffff;stroke-width:1}
+.marker{stroke:#10243f;stroke-width:2;fill:none}
+text{font-family:'DejaVu Sans',Arial,sans-serif}
+</style>
+      <defs>
+        <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1f6feb"/>
+        </marker>
+        <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#17864b"/>
+        </marker>
+        <marker id="aD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+        </marker>
+        <pattern id="gp2" width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" fill="#c9ced6"/>
+          <circle cx="2" cy="2" r="0.9" fill="#7c8491"/>
+          <circle cx="6" cy="6" r="1" fill="#6f7784"/>
+        </pattern>
+      </defs>
+      <rect x="14" y="14" width="430" height="562" rx="16" fill="#f4f9ff" stroke="#b9d4f0"/>
+      <text x="34" y="44" font-size="16" font-weight="700" fill="#10243f">ESP32 (только съём и передача)</text>
+
+      <rect x="34" y="64" width="160" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="114" y="86" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">GPTimer 80 МГц</text>
+      <text x="114" y="104" font-size="11" text-anchor="middle" fill="#5d6b7a">12,5 нс / тик</text>
+
+      <rect x="34" y="152" width="160" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="114" y="174" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">GPIO25: пачка</text>
+      <text x="114" y="192" font-size="11" text-anchor="middle" fill="#5d6b7a">3 периода 54 кГц</text>
+
+      <rect x="34" y="250" width="160" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="114" y="272" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">GPIO34: capture</text>
+      <text x="114" y="290" font-size="11" text-anchor="middle" fill="#5d6b7a">фронт компаратора</text>
+
+      <rect x="34" y="348" width="160" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="114" y="370" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">GPIO35 (ADC)</text>
+      <text x="114" y="388" font-size="11" text-anchor="middle" fill="#5d6b7a">пик-детектор: амплитуда</text>
+
+      <rect x="34" y="456" width="160" height="88" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="114" y="478" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">Wi-Fi / UDP</text>
+      <text x="114" y="496" font-size="11" text-anchor="middle" fill="#5d6b7a">пакет Ultrasound (kind 5)</text>
+      <text x="114" y="514" font-size="11" text-anchor="middle" fill="#5d6b7a">TOF, амплитуда, x/y,</text>
+      <text x="114" y="530" font-size="11" text-anchor="middle" fill="#5d6b7a">путь, CRC32</text>
+
+      <!-- Analog blocks -->
+      <rect x="250" y="152" width="150" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="325" y="174" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">TC4427</text>
+      <text x="325" y="192" font-size="11" text-anchor="middle" fill="#5d6b7a">драйвер 12 В</text>
+
+      <rect x="250" y="250" width="150" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="325" y="272" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">LM311</text>
+      <text x="325" y="290" font-size="11" text-anchor="middle" fill="#5d6b7a">компаратор порога</text>
+
+      <rect x="250" y="348" width="150" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="325" y="370" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">пик-детектор</text>
+      <text x="325" y="388" font-size="11" text-anchor="middle" fill="#5d6b7a">BAT85 + RC</text>
+
+      <!-- TX/RX & slab -->
+      <rect x="540" y="120" width="150" height="34" rx="8" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="615" y="142" font-size="12" text-anchor="middle" fill="#17212b">TX-датчик 54 кГц</text>
+      <rect x="540" y="210" width="320" height="56" rx="5" fill="url(#gp2)" stroke="#6f7784"/>
+      <text x="700" y="236" font-size="12" text-anchor="middle" fill="#17212b">гранитная плита, путь L</text>
+      <text x="700" y="253" font-size="11" text-anchor="middle" fill="#4a5563">Vp = L / (t1 − t0 − delay)</text>
+      <rect x="540" y="324" width="150" height="34" rx="8" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="615" y="346" font-size="12" text-anchor="middle" fill="#17212b">RX-датчик 54 кГц</text>
+      <rect x="540" y="384" width="150" height="40" rx="8" fill="#fff" stroke="#5d6b7a"/>
+      <text x="615" y="400" font-size="11" text-anchor="middle" fill="#17212b" font-weight="600">защита + NE5532 ×2</text>
+      <text x="615" y="415" font-size="11" text-anchor="middle" fill="#5d6b7a">≈ 66 дБ</text>
+
+      <!-- lines -->
+      <path d="M194 181 H250" stroke="#1f6feb" stroke-width="2" marker-end="url(#aB)"/>
+      <path d="M400 181 H500 V137 H540" stroke="#1f6feb" stroke-width="2" marker-end="url(#aB)"/>
+      <line x1="615" y1="154" x2="615" y2="210" stroke="#1f6feb" stroke-width="2.5" marker-end="url(#aB)"/>
+      <line x1="615" y1="266" x2="615" y2="324" stroke="#1f6feb" stroke-width="2.5" marker-end="url(#aB)"/>
+      <line x1="615" y1="358" x2="615" y2="384" stroke="#17864b" stroke-width="2" marker-end="url(#aG)"/>
+      <path d="M540 404 H430 V279 H400" stroke="#17864b" stroke-width="2" marker-end="url(#aG)"/>
+      <path d="M540 412 H445 V377 H400" stroke="#17864b" stroke-width="2" marker-end="url(#aG)"/>
+      <path d="M250 279 H200" stroke="#64748b" stroke-width="2" marker-end="url(#aD)"/>
+      <path d="M250 377 H200" stroke="#64748b" stroke-width="2" marker-end="url(#aD)"/>
+      <path d="M114 122 V152" stroke="#64748b" stroke-width="2"/>
+      <path d="M194 279 H214 V92 H194" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#aD)"/>
+      <text x="222" y="88" font-size="10" fill="#64748b">t1 − t0</text>
+      <path d="M194 488 H470 V506 H250 V494 H200" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 4"/>
+      <path d="M430 180 V130" stroke="#64748b" stroke-width="1.6"/>
+      <path d="M114 498 H40" stroke="#64748b" stroke-width="2"/>
+      <text x="46" y="492" font-size="10" fill="#64748b">UDP</text>
+
+      <!-- PC box -->
+      <rect x="566" y="14" width="440" height="96" rx="14" fill="#f1fbf4" stroke="#bfe6cc"/>
+      <text x="588" y="42" font-size="16" font-weight="700" fill="#10243f">ПК (вся математика)</text>
+      <text x="588" y="64" font-size="12" fill="#2b3440">1. Приём UDP, CRC32, дедупликация</text>
+      <text x="588" y="82" font-size="12" fill="#2b3440">2. UsScan: сетка точек, TOF → Vp, амплитуда</text>
+      <text x="588" y="100" font-size="12" fill="#2b3440">3. Эталон → классификатор → C-карта → HTML/CSV</text>
+      <path d="M114 544 V556 H526 V98 H566" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#aD)"/>
+
+      <!-- slab bottom right note -->
+      <rect x="820" y="370" width="186" height="152" rx="12" fill="#fff" stroke="#d8e0e9"/>
+      <text x="836" y="396" font-size="12" font-weight="700" fill="#10243f">Почему ESP32 достаточно</text>
+      <text x="836" y="418" font-size="11" fill="#2b3440">• пачка 54 кГц — программно</text>
+      <text x="836" y="436" font-size="11" fill="#2b3440">• TOF 4–500 мкс — таймер 80 МГц</text>
+      <text x="836" y="454" font-size="11" fill="#2b3440">• 16 усреднений в медиану</text>
+      <text x="836" y="472" font-size="11" fill="#2b3440">• 100 байт/точка → Wi-Fi ерунда</text>
+      <text x="836" y="490" font-size="11" fill="#2b3440">• DSP и отчёты — на ПК</text>
+      <text x="836" y="510" font-size="10" fill="#5d6b7a">Никакой тяжёлой математики на MCU</text>
+    </svg>

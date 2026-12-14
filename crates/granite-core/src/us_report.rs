@@ -177,7 +177,8 @@ fn scan_map_svg(scan: &UsScan, analysis: &UsScanAnalysis) -> String {
     for row in 0..scan.rows {
         for column in 0..scan.columns {
             let x = left + column as f64 * cell_w;
-            let y = top + row as f64 * cell_h;
+            // Row 0 is at y = 0, which is the bottom of the plot.
+            let y = top + map_h - (row as f64 + 1.0) * cell_h;
             let assessment = analysis.point(column, row);
             let (fill, title) = match (scan.point(column, row), assessment) {
                 (Some(point), Some(entry)) => {
@@ -212,7 +213,7 @@ fn scan_map_svg(scan: &UsScan, analysis: &UsScanAnalysis) -> String {
     }
     if let Some((column, row)) = analysis.assessment.worst_point {
         let cx = left + (column as f64 + 0.5) * cell_w;
-        let cy = top + (row as f64 + 0.5) * cell_h;
+        let cy = top + map_h - (row as f64 + 0.5) * cell_h;
         write!(
             svg,
             "<circle class=\"marker\" cx=\"{cx:.1}\" cy=\"{cy:.1}\" r=\"{:.1}\" />",
@@ -610,7 +611,7 @@ pub fn render_us_suite_html(title: &str, entries: &[UsSuiteEntry], matched: usiz
     write!(html, "<style>{CSS}</style></head><body>").unwrap();
     write!(
         html,
-        "<header><div class=\"inner\"><h1>{}</h1><p>Цифровой двойник ультразвукового контроля: {} из {} сценариев распознаны верно.</p></div></header><main><section class=\"card\"><table><thead><tr><th>Сценарий</th><th>Название</th><th>Ожидается</th><th>Получено</th><th class=\"num\">Балл</th><th class=\"num\">V ср., м/с</th><th class=\"num\">Точек</th><th>Отчёт</th></tr></thead><tbody>",
+        "<header><div class=\"inner\"><h1>{}</h1><p>Цифровой двойник ультразвукового контроля: {} из {} сценариев распознаны верно. <a href=\"us-lab.html\" style=\"color:#fff;font-weight:700\">Открыть интерактивную УЗ-лабораторию →</a></p></div></header><main><section class=\"card\"><table><thead><tr><th>Сценарий</th><th>Название</th><th>Ожидается</th><th>Получено</th><th class=\"num\">Балл</th><th class=\"num\">V ср., м/с</th><th class=\"num\">Точек</th><th>Отчёт</th></tr></thead><tbody>",
         escape(title),
         matched,
         entries.len()

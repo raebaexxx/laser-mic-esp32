@@ -48,6 +48,8 @@ transport, analysis and reporting chain end-to-end.
 | Host: live UDP receiver, WAV analyser, reference builder | Implemented; UDP loopback test passes |
 | Ultrasound branch: protocol, UPV analysis, C-scan, host CLI | Implemented and unit-tested |
 | Ultrasound digital twin (`us-suite`) | Implemented; 8/8 validation scenarios pass |
+| Interactive ultrasound lab (`us-lab.html`) | Implemented; C-scan, animated probe pass, A-scan, cross-section |
+| Ultrasound report and coursework note (HTML + PDF) | Generated in `docs/`; rebuild with `./scripts/build-docs.sh` |
 | ESP32 firmware — laser I2S mode (Rust, ESP-IDF) | Compiles and links with ESP-IDF v5.5; not yet flashed on hardware |
 | ESP32 firmware — ultrasound mode skeleton | Source added (`GRANITE_MODE=ultrasound`); not yet compiled/flashed on hardware |
 | Hardware schematic / PCB | Not in this repository; see `hardware/README.md` |
@@ -57,8 +59,12 @@ crates**.  The firmware is a separate, workspace-excluded crate because it
 needs the Xtensa ESP-IDF toolchain.
 
 > **Ultrasound branch (RU):** see [`docs/ultrasound.ru.md`](docs/ultrasound.ru.md)
-> and the illustrated report [`docs/report-ultrasound.html`](docs/report-ultrasound.html)
-> for the through-transmission UPV method, BOM and plan; run
+> for the working notes, [`docs/report-ultrasound.html`](docs/report-ultrasound.html)
+> / [`docs/report-ultrasound.pdf`](docs/report-ultrasound.pdf) for the illustrated
+> report, [`docs/zapiska-ultrasound.pdf`](docs/zapiska-ultrasound.pdf) for the
+> coursework explanatory note, and [`docs/us-lab.html`](docs/us-lab.html) for the
+> interactive UPV lab (C-scan, animated scanning, A-scan, slab cross-section).
+> The lab is also written by `us-suite` to `out/us-suite/us-lab.html`:
 > `cargo run -p granite-sim --bin granite-twin -- us-suite --out out/us-suite`.
 
 ---
@@ -114,9 +120,16 @@ cargo run -p granite-sim --bin granite-twin -- us-suite --out out/us-suite
 ```
 
 See [`docs/ultrasound.ru.md`](docs/ultrasound.ru.md) for the physics, analog
-front-end, BOM and bring-up plan, and open
-[`docs/report-ultrasound.html`](docs/report-ultrasound.html) for the illustrated
-report with drawings, photos and component lists.
+front-end, BOM and bring-up plan, open
+[`docs/report-ultrasound.html`](docs/report-ultrasound.html) (or the
+[PDF](docs/report-ultrasound.pdf)) for the illustrated report, read the
+[coursework note](docs/zapiska-ultrasound.pdf), and open
+[`docs/us-lab.html`](docs/us-lab.html) (or `out/us-suite/us-lab.html`) for the
+interactive UPV lab.  To regenerate the twin, the lab copy and both PDFs:
+
+```bash
+./scripts/build-docs.sh   # needs WeasyPrint; see the script header
+```
 
 This writes one report bundle per scenario plus three entry points:
 
@@ -281,6 +294,10 @@ docs/
   hardware.md         analog front-end, ADC, wiring and safety
   ultrasound.ru.md    ultrasonic UPV branch: physics, analog front-end, BOM, plan
   report-ultrasound.html  illustrated report for the paired course project
+  report-ultrasound.pdf   printable PDF version of the report
+  report/fig*.svg     standalone vector figures used by the report and note
+  us-lab.html         interactive UPV lab: C-scan, A-scan, probe animation
+  zapiska-ultrasound.html / .pdf  coursework explanatory note (RU)
   calibration.md      reference measurement and tap procedure
   roadmap.md          bring-up plan and future work
   BUILD_NOTES.md      toolchain prerequisites and troubleshooting

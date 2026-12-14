@@ -28,7 +28,18 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Build the digital-twin suite
-        run: cargo run --release -p granite-sim --bin granite-twin -- suite --out public/suite
+        run: |
+          cargo run --release -p granite-sim --bin granite-twin -- suite --out public/suite
+          cargo run --release -p granite-sim --bin granite-twin -- us-suite --out public/us-suite
+
+      - name: Copy ultrasound documents
+        run: |
+          mkdir -p public/report
+          cp docs/report/img/* public/report/
+          cp docs/us-lab.html public/us-lab.html
+          cp docs/report-ultrasound.html public/report-ultrasound.html
+          cp docs/report-ultrasound.pdf public/report-ultrasound.pdf
+          cp docs/zapiska-ultrasound.pdf public/zapiska-ultrasound.pdf
 
       - name: Add a landing page
         run: |
@@ -36,10 +47,14 @@ jobs:
           <!doctype html>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1">
-          <meta http-equiv="refresh" content="0; url=suite/lab.html">
+          <meta http-equiv="refresh" content="0; url=us-suite/us-lab.html">
           <title>Granite Lab</title>
-          <p><a href="suite/lab.html">Открыть интерактивную лабораторию</a></p>
-          <p><a href="suite/showcase.html">Открыть панель со всеми сценариями</a></p>
+          <p><a href="us-suite/us-lab.html">Открыть интерактивную УЗ-лабораторию</a></p>
+          <p><a href="us-suite/index.html">Отчёт двойника УЗ-контроля</a></p>
+          <p><a href="suite/lab.html">Открыть интерактивную 3D-лабораторию (лазер)</a></p>
+          <p><a href="report-ultrasound.html">Ультразвуковой отчёт (HTML)</a> ·
+             <a href="report-ultrasound.pdf">PDF</a> ·
+             <a href="zapiska-ultrasound.pdf">Пояснительная записка (PDF)</a></p>
           EOF
 
       - name: Configure Pages

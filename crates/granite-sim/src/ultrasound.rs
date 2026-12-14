@@ -231,6 +231,7 @@ pub struct UsBundle {
 pub struct UsSuiteResult {
     pub entries: Vec<UsSuiteEntry>,
     pub index_path: PathBuf,
+    pub lab_path: PathBuf,
     pub matched: usize,
 }
 
@@ -882,6 +883,7 @@ pub fn run_suite(
     let scenarios = selected_scenarios(&options.scenario_ids)?;
     fs::create_dir_all(&options.output_dir).map_err(|error| error.to_string())?;
     let mut entries = Vec::new();
+    let mut runs = Vec::new();
     let mut matched = 0usize;
     for scenario in &scenarios {
         let run = run_scenario(scenario, options.seed).map_err(|error| error.to_string())?;
@@ -904,6 +906,7 @@ pub fn run_suite(
             report_path: format!("{}/report.html", scenario.id),
         });
         on_run(&run, &bundle);
+        runs.push(run);
     }
     let index_path = options.output_dir.join("index.html");
     fs::write(
@@ -915,9 +918,12 @@ pub fn run_suite(
         ),
     )
     .map_err(|error| error.to_string())?;
+    let lab_path = options.output_dir.join("us-lab.html");
+    crate::us_visual::write_us_lab(&runs, &lab_path).map_err(|error| error.to_string())?;
     Ok(UsSuiteResult {
         entries,
         index_path,
+        lab_path,
         matched,
     })
 }

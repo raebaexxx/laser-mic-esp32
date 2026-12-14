@@ -6,6 +6,13 @@
 (лазерным) каналом и использует ту же архитектуру: ESP32 только снимает
 измерения и отправляет их по UDP, вся обработка и классификация идут на ПК.
 
+> **Готовые документы:** [отчёт-презентация HTML](report-ultrasound.html)
+> ([PDF](report-ultrasound.pdf)), [пояснительная записка курсового](zapiska-ultrasound.pdf)
+> ([HTML](zapiska-ultrasound.html)) и [интерактивная УЗ-лаборатория](us-lab.html).
+> Страница `us-lab.html` также генерируется командой `us-suite` в
+> `out/us-suite/us-lab.html`; все PDF и `docs/us-lab.html` пересобираются
+> скриптом `scripts/build-docs.sh`.
+
 > **Коротко.** Делаем ультразвуковой контроль методом **сквозного
 > прозвучивания** (through-transmission, UPV): два пьезодатчика с двух сторон
 > плиты, через гель.  Измеряем время пролёта (TOF) и амплитуду первого
@@ -207,10 +214,11 @@ TDC7200, 55 пс).  Это апгрейд 3-й очереди после раб�
 | Ядро УЗ | `crates/granite-core/src/ultrasound.rs` | `UsPoint`, скорости, `pick_first_arrival`, `UsReference`, `UsScan`, `analyze_scan`, классификатор |
 | Отчёты УЗ | `crates/granite-core/src/us_report.rs` | HTML-отчёт, SVG C-карты и A-скана, CSV, индекс набора |
 | Двойник УЗ | `crates/granite-sim/src/ultrasound.rs` | 8 сценариев, синтез точек и A-скана, пакеты через протокол/сеть, 8/8 валидация |
+| Визуализация УЗ | `crates/granite-sim/src/us_visual.rs` | Самодостаточная страница `us-lab.html`: C-карта, анимация сканирования, A-скан, сечение плиты |
 | CLI двойника | `crates/granite-sim/src/bin/granite-twin.rs` | `us-list`, `us-run`, `us-suite`, расширенный `selftest` |
 | Хост | `crates/granite-host/src/lib.rs`, `bin/granite-host.rs` | `us-listen` (UDP), `us-analyze` (CSV), `us-reference` (CSV→эталон) |
 | Прошивка | `firmware/granite-firmware/src/ultrasound.rs`, `main.rs` | режим `GRANITE_MODE=ultrasound`: пачка на GPIO25, захват компаратора GPIO34 |
-| Документы | `docs/ultrasound.ru.md`, `docs/report-ultrasound.html`, `bom/ultrasound-bom.csv` | эта записка, отчёт-презентация, спецификация |
+| Документы | `docs/ultrasound.ru.md`, `docs/report-ultrasound.html`, `docs/zapiska-ultrasound.html`, `bom/ultrasound-bom.csv` | эта записка, отчёт-презентация, пояснительная записка, спецификация |
 
 ### 5.3 Алгоритм классификации
 
@@ -250,9 +258,12 @@ score   = clamp(0.9·score_v + 0.7·score_a, 0, 100)
 ### 5.5 Примеры команд
 
 ```bash
-# Валидационный набор УЗ-двойника (HTML-отчёты + index.html)
+# Валидационный набор УЗ-двойника (HTML-отчёты, index.html и us-lab.html)
 cargo run -p granite-sim --bin granite-twin -- us-suite --out out/us-suite
 cargo run -p granite-sim --bin granite-twin -- us-run --scenario crack --out out/us-crack
+
+# Пересобрать docs/us-lab.html и оба PDF (нужен WeasyPrint)
+./scripts/build-docs.sh
 
 # Офлайн-анализ CSV и построение эталона из здорового скана
 cargo run -p granite-host --bin granite-host -- us-reference \

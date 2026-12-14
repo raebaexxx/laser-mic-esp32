@@ -1,0 +1,182 @@
+<svg viewBox="0 0 1020 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Принципиальная схема аналогового тракта" font-family="DejaVu Sans, Arial, sans-serif" width="1020" height="620"><style>
+.chart-title{fill:#17212b;font-size:14px;font-weight:600;font-family:'DejaVu Sans',Arial,sans-serif}
+.axis{stroke:#9aa8b6;stroke-width:1}
+.axis-label{fill:#5d6b7a;font-size:12px;font-family:'DejaVu Sans',Arial,sans-serif}
+.scan-cell{stroke:#ffffff;stroke-width:1}
+.marker{stroke:#10243f;stroke-width:2;fill:none}
+text{font-family:'DejaVu Sans',Arial,sans-serif}
+</style>
+      <defs>
+        <marker id="dot" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6">
+          <circle cx="3" cy="3" r="2.5" fill="#17212b"/>
+        </marker>
+      </defs>
+      <!-- grid backdrop -->
+      <rect x="0" y="0" width="1020" height="620" fill="#fff"/>
+      <text x="24" y="30" font-size="16" font-weight="700" fill="#10243f">Аналоговый тракт: пульсер, приёмник, детекторы</text>
+
+      <!-- TX side -->
+      <rect x="24" y="58" width="120" height="52" rx="8" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="84" y="80" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">ESP32</text>
+      <text x="84" y="96" font-size="11" text-anchor="middle" fill="#5d6b7a">GPIO25</text>
+      <line x1="144" y1="84" x2="200" y2="84" stroke="#17212b" stroke-width="2"/>
+      <text x="172" y="76" font-size="10" fill="#17212b" text-anchor="middle">3,3 В</text>
+      <rect x="200" y="54" width="100" height="60" rx="6" fill="#fff" stroke="#5d6b7a"/>
+      <text x="250" y="78" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">TC4427</text>
+      <text x="250" y="95" font-size="10" text-anchor="middle" fill="#5d6b7a">VDD = 12 В</text>
+      <line x1="300" y1="84" x2="336" y2="84" stroke="#17212b" stroke-width="2"/>
+      <rect x="336" y="76" width="44" height="16" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="358" y="68" font-size="10" text-anchor="middle" fill="#17212b">100 Ω</text>
+      <line x1="380" y1="84" x2="420" y2="84" stroke="#17212b" stroke-width="2"/>
+      <!-- TX piezo -->
+      <rect x="420" y="66" width="52" height="36" rx="6" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="446" y="88" font-size="10" text-anchor="middle" fill="#17212b">TX</text>
+      <text x="446" y="60" font-size="10" text-anchor="middle" fill="#5d6b7a">54 кГц</text>
+
+      <!-- Slab -->
+      <rect x="520" y="96" width="150" height="44" rx="4" fill="#c9ced6" stroke="#6f7784"/>
+      <text x="595" y="114" font-size="11" text-anchor="middle" fill="#17212b">плита, L = 20 мм</text>
+      <text x="595" y="129" font-size="10" text-anchor="middle" fill="#4a5563">гель с двух сторон</text>
+      <line x1="595" y1="84" x2="595" y2="96" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="595" y1="140" x2="595" y2="170" stroke="#1f6feb" stroke-width="2"/>
+      <text x="604" y="160" font-size="10" fill="#1f6feb">волна Vp ≈ 4,7 км/с</text>
+      <text x="416" y="122" font-size="10" fill="#5d6b7a">гель</text>
+      <rect x="414" y="111" width="24" height="7" rx="2" fill="#6cb6ff"/>
+
+      <!-- RX side -->
+      <rect x="520" y="184" width="52" height="36" rx="6" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="546" y="206" font-size="10" text-anchor="middle" fill="#17212b">RX</text>
+      <rect x="576" y="199" width="24" height="7" rx="2" fill="#6cb6ff"/>
+      <line x1="572" y1="202" x2="590" y2="202" stroke="#17212b" stroke-width="2"/>
+      <!-- AC coupling C1 -->
+      <line x1="590" y1="202" x2="624" y2="202" stroke="#17212b" stroke-width="2"/>
+      <line x1="624" y1="190" x2="624" y2="214" stroke="#17212b" stroke-width="2.5"/>
+      <line x1="632" y1="190" x2="632" y2="214" stroke="#17212b" stroke-width="2.5"/>
+      <text x="628" y="182" font-size="10" text-anchor="middle" fill="#17212b">C1 100 нФ</text>
+      <line x1="632" y1="202" x2="672" y2="202" stroke="#17212b" stroke-width="2"/>
+      <!-- series R2 -->
+      <rect x="672" y="194" width="42" height="16" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="693" y="186" font-size="10" text-anchor="middle" fill="#17212b">R2 1 кΩ</text>
+      <line x1="714" y1="202" x2="756" y2="202" stroke="#17212b" stroke-width="2"/>
+      <!-- clamp diodes BAV99 -->
+      <line x1="756" y1="202" x2="756" y2="164" stroke="#17212b" stroke-width="2"/>
+      <path d="M746 176 L766 176 L756 162 Z" fill="none" stroke="#17212b" stroke-width="1.5"/>
+      <line x1="746" y1="162" x2="766" y2="162" stroke="#17212b" stroke-width="1.5"/>
+      <text x="774" y="174" font-size="10" fill="#17212b">BAV99 к 3V3</text>
+      <line x1="756" y1="202" x2="756" y2="240" stroke="#17212b" stroke-width="2"/>
+      <path d="M746 228 L766 228 L756 242 Z" fill="none" stroke="#17212b" stroke-width="1.5"/>
+      <line x1="746" y1="242" x2="766" y2="242" stroke="#17212b" stroke-width="1.5"/>
+      <text x="774" y="246" font-size="10" fill="#17212b">BAV99 к GND</text>
+      <circle cx="756" cy="202" r="3.5" fill="#17212b"/>
+
+      <!-- Stage 1 opamp -->
+      <line x1="756" y1="202" x2="820" y2="202" stroke="#17212b" stroke-width="2"/>
+      <path d="M820 164 L900 202 L820 240 Z" fill="#fff" stroke="#17212b" stroke-width="2"/>
+      <text x="842" y="197" font-size="11" fill="#17212b">+</text>
+      <text x="836" y="228" font-size="11" fill="#17212b">−</text>
+      <text x="852" y="266" font-size="11" text-anchor="middle" fill="#17212b" font-weight="600">U1A NE5532 (×100)</text>
+      <!-- feedback Rf1 -->
+      <path d="M900 202 H952 V150 H876 V168" stroke="#17212b" stroke-width="1.6" fill="none"/>
+      <rect x="902" y="142" width="44" height="16" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="924" y="134" font-size="10" text-anchor="middle" fill="#17212b">Rf1 100 кΩ</text>
+      <line x1="874" y1="168" x2="874" y2="202" stroke="#17212b" stroke-width="1.6"/>
+      <circle cx="874" cy="202" r="3" fill="#17212b"/>
+      <!-- Rg1 to bias -->
+      <line x1="874" y1="202" x2="874" y2="288" stroke="#17212b" stroke-width="1.6"/>
+      <rect x="842" y="288" width="42" height="16" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="834" y="281" font-size="10" fill="#17212b">Rg1 1 кΩ</text>
+      <line x1="842" y1="296" x2="820" y2="296" stroke="#17212b" stroke-width="1.6"/>
+      <text x="816" y="312" font-size="10" text-anchor="middle" fill="#17864b">BIAS 6 В</text>
+      <!-- bias source note -->
+      <rect x="742" y="276" width="74" height="34" rx="6" fill="#ecf8f1" stroke="#bfe6cc"/>
+      <text x="779" y="290" font-size="9.5" text-anchor="middle" fill="#146c43">делитель 10к/10к</text>
+      <text x="779" y="303" font-size="9.5" text-anchor="middle" fill="#146c43">+ 10 мкФ</text>
+      <line x1="779" y1="276" x2="779" y2="264" stroke="#17864b" stroke-width="1.4"/>
+      <line x1="779" y1="264" x2="820" y2="264" stroke="#17864b" stroke-width="1.4"/>
+      <line x1="820" y1="264" x2="820" y2="296" stroke="#17864b" stroke-width="1.4"/>
+
+      <!-- coupling to stage 2 -->
+      <line x1="900" y1="202" x2="932" y2="202" stroke="#17212b" stroke-width="2"/>
+      <line x1="932" y1="190" x2="932" y2="214" stroke="#17212b" stroke-width="2.5"/>
+      <line x1="940" y1="190" x2="940" y2="214" stroke="#17212b" stroke-width="2.5"/>
+      <text x="936" y="234" font-size="9.5" text-anchor="middle" fill="#17212b">C2 100 нФ</text>
+
+      <!-- Stage 2 opamp -->
+      <line x1="940" y1="202" x2="968" y2="202" stroke="#17212b" stroke-width="2"/>
+      <path d="M968 174 L1010 202 L968 230 Z" fill="#fff" stroke="#17212b" stroke-width="2" transform="translate(-8,44)"/>
+      <text x="972" y="251" font-size="11" fill="#17212b">+</text>
+      <text x="966" y="272" font-size="11" fill="#17212b">−</text>
+      <text x="955" y="300" font-size="10.5" text-anchor="middle" fill="#17212b" font-weight="600">U1B NE5532 (×20)</text>
+      <text x="955" y="314" font-size="9.5" text-anchor="middle" fill="#5d6b7a">gain = 1 + Rf2/Rg2</text>
+      <!-- feedback Rf2 to inverting input -->
+      <path d="M992 246 H1002 V328 H930 V262" stroke="#17212b" stroke-width="1.5" fill="none"/>
+      <rect x="918" y="320" width="44" height="16" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="940" y="347" font-size="10" text-anchor="middle" fill="#17212b">Rf2 20 кΩ</text>
+      <line x1="930" y1="262" x2="930" y2="300" stroke="#17212b" stroke-width="1.5"/>
+      <rect x="906" y="282" width="42" height="14" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="895" y="293" font-size="10" text-anchor="end" fill="#17212b">Rg2 1 кΩ к BIAS</text>
+      <circle cx="930" cy="258" r="3" fill="#17212b"/>
+      <line x1="930" y1="256" x2="930" y2="246" stroke="#17212b" stroke-width="1.6"/>
+
+      <!-- Output bus -->
+      <line x1="992" y1="246" x2="992" y2="372" stroke="#17212b" stroke-width="2"/>
+      <text x="1000" y="316" font-size="10" fill="#17212b" transform="rotate(90 1000 316)">выход усилителя ≈ 0…3 В</text>
+      <line x1="40" y1="372" x2="992" y2="372" stroke="#17212b" stroke-width="2"/>
+      <text x="44" y="364" font-size="10" fill="#5d6b7a">RC-фильтр 1 кΩ + 1 нФ (≈160 кГц) на выходе каскада (на схеме не показан отдельно)</text>
+
+      <!-- Comparator branch -->
+      <circle cx="250" cy="372" r="3.5" fill="#17212b"/>
+      <line x1="250" y1="372" x2="250" y2="404" stroke="#17212b" stroke-width="2"/>
+      <path d="M250 404 L330 404 L330 466 L250 466 Z" fill="#fff" stroke="#17212b" stroke-width="2"/>
+      <text x="290" y="432" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">LM311</text>
+      <text x="290" y="448" font-size="10" text-anchor="middle" fill="#5d6b7a">компаратор</text>
+      <!-- threshold pot -->
+      <line x1="250" y1="430" x2="190" y2="430" stroke="#17212b" stroke-width="1.6"/>
+      <rect x="110" y="420" width="80" height="20" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="150" y="412" font-size="10" text-anchor="middle" fill="#17212b">порог: 10 кΩ</text>
+      <line x1="110" y1="430" x2="82" y2="430" stroke="#17212b" stroke-width="1.6"/>
+      <text x="78" y="434" font-size="10" text-anchor="end" fill="#17212b">3V3/GND</text>
+      <!-- comparator output pullup + GPIO34 -->
+      <line x1="330" y1="430" x2="410" y2="430" stroke="#17212b" stroke-width="2"/>
+      <line x1="410" y1="430" x2="410" y2="396" stroke="#17212b" stroke-width="1.6"/>
+      <rect x="395" y="380" width="30" height="16" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="410" y="372" font-size="10" text-anchor="middle" fill="#17212b">4,7 кΩ</text>
+      <line x1="410" y1="380" x2="410" y2="356" stroke="#17212b" stroke-width="1.6"/>
+      <text x="410" y="350" font-size="10" text-anchor="middle" fill="#17212b">3V3</text>
+      <circle cx="410" cy="430" r="3.5" fill="#17212b"/>
+      <line x1="410" y1="430" x2="500" y2="430" stroke="#17212b" stroke-width="2"/>
+      <rect x="500" y="412" width="120" height="36" rx="8" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="560" y="428" font-size="11" text-anchor="middle" fill="#17212b" font-weight="600">GPIO34</text>
+      <text x="560" y="442" font-size="10" text-anchor="middle" fill="#5d6b7a">захват TOF</text>
+
+      <!-- Peak detector branch -->
+      <circle cx="700" cy="372" r="3.5" fill="#17212b"/>
+      <line x1="700" y1="372" x2="700" y2="410" stroke="#17212b" stroke-width="2"/>
+      <!-- diode BAT85 -->
+      <path d="M700 410 L700 422 M690 422 L710 422 L700 438 Z M690 438 L710 438" stroke="#17212b" stroke-width="1.6" fill="#fff"/>
+      <text x="720" y="432" font-size="10" fill="#17212b">D2 BAT85</text>
+      <line x1="700" y1="438" x2="700" y2="468" stroke="#17212b" stroke-width="2"/>
+      <circle cx="700" cy="468" r="3.5" fill="#17212b"/>
+      <!-- C5 and R7 to ground -->
+      <line x1="700" y1="468" x2="700" y2="500" stroke="#17212b" stroke-width="2"/>
+      <line x1="680" y1="500" x2="720" y2="500" stroke="#17212b" stroke-width="2.5"/>
+      <line x1="680" y1="508" x2="720" y2="508" stroke="#17212b" stroke-width="2.5"/>
+      <text x="736" y="510" font-size="10" fill="#17212b">C5 10 нФ</text>
+      <line x1="700" y1="508" x2="700" y2="548" stroke="#17212b" stroke-width="2"/>
+      <line x1="686" y1="548" x2="714" y2="548" stroke="#17212b" stroke-width="2"/>
+      <line x1="690" y1="554" x2="710" y2="554" stroke="#17212b" stroke-width="2"/>
+      <line x1="694" y1="560" x2="706" y2="560" stroke="#17212b" stroke-width="2"/>
+      <text x="722" y="558" font-size="10" fill="#17212b">GND</text>
+      <line x1="700" y1="468" x2="760" y2="468" stroke="#17212b" stroke-width="2"/>
+      <rect x="760" y="452" width="36" height="26" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="778" y="462" font-size="9.5" text-anchor="middle" fill="#17212b">1 МΩ</text>
+      <text x="778" y="474" font-size="9" text-anchor="middle" fill="#5d6b7a">разряд</text>
+      <line x1="796" y1="468" x2="836" y2="468" stroke="#17212b" stroke-width="2"/>
+      <rect x="836" y="450" width="144" height="36" rx="8" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="908" y="466" font-size="11" text-anchor="middle" fill="#17212b" font-weight="600">GPIO35 (ADC)</text>
+      <text x="908" y="480" font-size="10" text-anchor="middle" fill="#5d6b7a">амплитуда</text>
+
+      <!-- Notes row -->
+      <text x="24" y="590" font-size="10.5" fill="#5d6b7a">Питание: +12 В для TC4427 и ОУ (однополярное, BIAS 6 В); цифровая часть — 3,3 В ESP32; земли соединять в одной точке у АЦП.</text>
+      <text x="24" y="606" font-size="10.5" fill="#5d6b7a">BAV99 ограничивает вход ОУ на 0…3,3 В; C1/C2 развязывают по постоянному току; номиналы даны для 40–54 кГц.</text>
+    </svg>

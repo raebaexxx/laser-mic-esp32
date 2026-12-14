@@ -190,14 +190,24 @@ PCM1808, ESP32 с Wi-Fi-антенной и ноутбук. Сзади стои�
 - Хост: команды `us-listen`, `us-analyze`, `us-reference`.
 - Прошивка: скелет режима `GRANITE_MODE=ultrasound` (GPIO25 — пачка, GPIO34 — компаратор).
 - Документы: [`ultrasound.ru.md`](ultrasound.ru.md) — физика, схема, BOM, план;
-  [`report-ultrasound.html`](report-ultrasound.html) — наглядный отчёт с чертежами и фото.
+  [`report-ultrasound.html`](report-ultrasound.html) и
+  [`report-ultrasound.pdf`](report-ultrasound.pdf) — наглядный отчёт с чертежами
+  и фото; [`zapiska-ultrasound.html`](zapiska-ultrasound.html) /
+  [`zapiska-ultrasound.pdf`](zapiska-ultrasound.pdf) — заготовка пояснительной
+  записки курсового (титул, введение, теория, обзор, конструкция, результаты);
+  [`us-lab.html`](us-lab.html) — интерактивная УЗ-лаборатория (C-карта,
+  анимация сканирования, A-скан, сечение плиты).
 
 ```bash
 cargo run -p granite-sim --bin granite-twin -- us-suite --out out/us-suite
+xdg-open out/us-suite/us-lab.html
 cargo run -p granite-host --bin granite-host -- us-analyze \
   --csv out/us-suite/crack/scan.csv --reference out/us-suite/healthy/reference.txt \
   --delay-ns 120 --out out/us-host-crack
 ```
+
+PDF-версии и `docs/us-lab.html` пересобираются командой
+`./scripts/build-docs.sh` (нужен WeasyPrint).
 
 Ограничения:
 

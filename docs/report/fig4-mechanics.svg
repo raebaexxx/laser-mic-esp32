@@ -1,0 +1,89 @@
+<svg viewBox="0 0 1020 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Чертёж прижимного держателя датчиков и сетки сканирования" font-family="DejaVu Sans, Arial, sans-serif" width="1020" height="450"><style>
+.chart-title{fill:#17212b;font-size:14px;font-weight:600;font-family:'DejaVu Sans',Arial,sans-serif}
+.axis{stroke:#9aa8b6;stroke-width:1}
+.axis-label{fill:#5d6b7a;font-size:12px;font-family:'DejaVu Sans',Arial,sans-serif}
+.scan-cell{stroke:#ffffff;stroke-width:1}
+.marker{stroke:#10243f;stroke-width:2;fill:none}
+text{font-family:'DejaVu Sans',Arial,sans-serif}
+</style>
+      <defs>
+        <pattern id="gp3" width="9" height="9" patternUnits="userSpaceOnUse">
+          <rect width="9" height="9" fill="#c9ced6"/>
+          <circle cx="2" cy="2" r="1" fill="#7c8491"/>
+          <circle cx="6.5" cy="6" r="0.9" fill="#6f7784"/>
+        </pattern>
+        <marker id="aM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#17212b"/>
+        </marker>
+      </defs>
+      <!-- Left: cross-section -->
+      <text x="26" y="30" font-size="15" font-weight="700" fill="#10243f">Разрез прижимного держателя (C-образная струбцина)</text>
+      <!-- slab -->
+      <rect x="120" y="196" width="290" height="58" rx="3" fill="url(#gp3)" stroke="#6f7784" stroke-width="1.5"/>
+      <text x="265" y="230" font-size="12" text-anchor="middle" fill="#17212b">гранитная плита 20 мм</text>
+      <!-- C frame -->
+      <path d="M64 112 H430 V128 H82 V344 H430 V360 H64 Z" fill="#dfe5ec" stroke="#5d6b7a" stroke-width="2"/>
+      <!-- top probe holder -->
+      <rect x="212" y="86" width="92" height="14" rx="3" fill="#aeb9c7" stroke="#5d6b7a"/>
+      <line x1="232" y1="100" x2="232" y2="124" stroke="#5d6b7a" stroke-width="2"/>
+      <line x1="284" y1="100" x2="284" y2="124" stroke="#5d6b7a" stroke-width="2"/>
+      <path d="M232 104 q8 6 0 12 q-8 6 0 12 M284 104 q-8 6 0 12 q8 6 0 12" stroke="#5d6b7a" stroke-width="1.8" fill="none"/>
+      <rect x="206" y="128" width="104" height="30" rx="6" fill="#e8eef5" stroke="#5d6b7a" stroke-width="1.5"/>
+      <text x="258" y="148" font-size="11" text-anchor="middle" fill="#17212b">TX 54 кГц</text>
+      <rect x="214" y="158" width="88" height="8" rx="3" fill="#6cb6ff"/>
+      <!-- top spring / screw -->
+      <line x1="258" y1="86" x2="258" y2="62" stroke="#5d6b7a" stroke-width="3"/>
+      <rect x="242" y="52" width="32" height="12" rx="2" fill="#aeb9c7" stroke="#5d6b7a"/>
+      <text x="354" y="74" font-size="11" fill="#5d6b7a">винт / пружина</text>
+      <line x1="320" y1="70" x2="290" y2="70" stroke="#5d6b7a" stroke-width="1.2" marker-end="url(#aM)"/>
+      <!-- bottom probe holder -->
+      <rect x="212" y="304" width="92" height="14" rx="3" fill="#aeb9c7" stroke="#5d6b7a"/>
+      <line x1="232" y1="304" x2="232" y2="280" stroke="#5d6b7a" stroke-width="2"/>
+      <line x1="284" y1="304" x2="284" y2="280" stroke="#5d6b7a" stroke-width="2"/>
+      <path d="M232 300 q8 -6 0 -12 q-8 -6 0 -12 M284 300 q-8 -6 0 -12 q8 -6 0 -12" stroke="#5d6b7a" stroke-width="1.8" fill="none"/>
+      <rect x="206" y="262" width="104" height="30" rx="6" fill="#e8eef5" stroke="#5d6b7a" stroke-width="1.5"/>
+      <text x="258" y="282" font-size="11" text-anchor="middle" fill="#17212b">RX 54 кГц</text>
+      <rect x="214" y="254" width="88" height="8" rx="3" fill="#6cb6ff"/>
+      <!-- labels -->
+      <text x="330" y="188" font-size="11" fill="#1f6feb">слой геля</text>
+      <line x1="318" y1="184" x2="300" y2="164" stroke="#1f6feb" stroke-width="1"/>
+      <text x="330" y="268" font-size="11" fill="#1f6feb">слой геля</text>
+      <line x1="318" y1="264" x2="300" y2="256" stroke="#1f6feb" stroke-width="1"/>
+      <line x1="150" y1="168" x2="150" y2="256" stroke="#17212b" stroke-width="1.2" marker-start="url(#aM)" marker-end="url(#aM)"/>
+      <text x="142" y="216" font-size="11" text-anchor="end" fill="#17212b">L = 20 мм</text>
+      <text x="446" y="132" font-size="11" fill="#17212b">F ≈ 5–15 Н</text>
+      <path d="M470 150 V190" stroke="#c0392b" stroke-width="2" marker-end="url(#aM)"/>
+      <text x="476" y="206" font-size="10.5" fill="#5d6b7a">постоянный прижим</text>
+      <text x="476" y="222" font-size="10.5" fill="#5d6b7a">через пружину</text>
+      <text x="26" y="404" font-size="11" fill="#2b3440">• Датчики соосны, гель с обеих сторон, усилие прижима постоянно.</text>
+      <text x="26" y="424" font-size="11" fill="#2b3440">• Кабели — экранированные, закреплены, чтобы не тянуть держатель.</text>
+
+      <!-- Right: plan view grid -->
+      <text x="560" y="30" font-size="15" font-weight="700" fill="#10243f">План сканирования: сетка 11 × 7</text>
+      <rect x="600" y="70" width="360" height="240" rx="4" fill="url(#gp3)" stroke="#6f7784"/>
+      <!-- grid dots and lines -->
+      <g stroke="#ffffff" stroke-width="1" opacity="0.7">
+        <line x1="600" y1="104" x2="960" y2="104"/><line x1="600" y1="139" x2="960" y2="139"/>
+        <line x1="600" y1="173" x2="960" y2="173"/><line x1="600" y1="207" x2="960" y2="207"/>
+        <line x1="600" y1="242" x2="960" y2="242"/><line x1="600" y1="276" x2="960" y2="276"/>
+        <line x1="633" y1="70" x2="633" y2="310"/><line x1="665" y1="70" x2="665" y2="310"/>
+        <line x1="698" y1="70" x2="698" y2="310"/><line x1="731" y1="70" x2="731" y2="310"/>
+        <line x1="764" y1="70" x2="764" y2="310"/><line x1="796" y1="70" x2="796" y2="310"/>
+        <line x1="829" y1="70" x2="829" y2="310"/><line x1="862" y1="70" x2="862" y2="310"/>
+        <line x1="895" y1="70" x2="895" y2="310"/><line x1="927" y1="70" x2="927" y2="310"/>
+      </g>
+      <g fill="#10243f">
+        <circle cx="616" cy="87" r="2.6"/><circle cx="649" cy="87" r="2.8"/><circle cx="682" cy="87" r="2.7"/><circle cx="715" cy="87" r="2.6"/><circle cx="748" cy="87" r="2.8"/><circle cx="780" cy="87" r="2.7"/><circle cx="813" cy="87" r="2.6"/><circle cx="846" cy="87" r="2.8"/><circle cx="879" cy="87" r="2.7"/><circle cx="911" cy="87" r="2.6"/><circle cx="944" cy="87" r="2.8"/>
+        <circle cx="616" cy="121" r="2.7"/><circle cx="649" cy="121" r="2.6"/><circle cx="682" cy="121" r="2.8"/><circle cx="715" cy="121" r="2.7"/><circle cx="748" cy="121" r="2.6"/><circle cx="780" cy="121" r="2.8"/><circle cx="813" cy="121" r="2.7"/><circle cx="846" cy="121" r="2.6"/><circle cx="879" cy="121" r="2.8"/><circle cx="911" cy="121" r="2.7"/><circle cx="944" cy="121" r="2.6"/>
+        <circle cx="616" cy="156" r="2.6"/><circle cx="649" cy="156" r="2.7"/><circle cx="682" cy="156" r="2.6"/><circle cx="715" cy="156" r="2.8"/><circle cx="748" cy="156" r="2.7"/><circle cx="780" cy="156" r="2.6"/><circle cx="813" cy="156" r="2.8"/><circle cx="846" cy="156" r="2.7"/><circle cx="879" cy="156" r="2.6"/><circle cx="911" cy="156" r="2.8"/><circle cx="944" cy="156" r="2.7"/>
+        <circle cx="616" cy="190" r="2.7"/><circle cx="649" cy="190" r="2.6"/><circle cx="682" cy="190" r="2.8"/><circle cx="715" cy="190" r="2.7"/><circle cx="748" cy="190" r="2.6"/><circle cx="780" cy="190" r="2.8"/><circle cx="813" cy="190" r="2.7"/><circle cx="846" cy="190" r="2.6"/><circle cx="879" cy="190" r="2.8"/><circle cx="911" cy="190" r="2.7"/><circle cx="944" cy="190" r="2.6"/>
+        <circle cx="616" cy="224" r="2.6"/><circle cx="649" cy="224" r="2.7"/><circle cx="682" cy="224" r="2.6"/><circle cx="715" cy="224" r="2.8"/><circle cx="748" cy="224" r="2.7"/><circle cx="780" cy="224" r="2.6"/><circle cx="813" cy="224" r="2.8"/><circle cx="846" cy="224" r="2.7"/><circle cx="879" cy="224" r="2.6"/><circle cx="911" cy="224" r="2.8"/><circle cx="944" cy="224" r="2.7"/>
+        <circle cx="616" cy="259" r="2.7"/><circle cx="649" cy="259" r="2.6"/><circle cx="682" cy="259" r="2.8"/><circle cx="715" cy="259" r="2.7"/><circle cx="748" cy="259" r="2.6"/><circle cx="780" cy="259" r="2.8"/><circle cx="813" cy="259" r="2.7"/><circle cx="846" cy="259" r="2.6"/><circle cx="879" cy="259" r="2.8"/><circle cx="911" cy="259" r="2.7"/><circle cx="944" cy="259" r="2.6"/>
+        <circle cx="616" cy="293" r="2.6"/><circle cx="649" cy="293" r="2.7"/><circle cx="682" cy="293" r="2.6"/><circle cx="715" cy="293" r="2.8"/><circle cx="748" cy="293" r="2.7"/><circle cx="780" cy="293" r="2.6"/><circle cx="813" cy="293" r="2.8"/><circle cx="846" cy="293" r="2.7"/><circle cx="879" cy="293" r="2.6"/><circle cx="911" cy="293" r="2.8"/><circle cx="944" cy="293" r="2.7"/>
+      </g>
+      <ellipse cx="748" cy="190" rx="34" ry="24" fill="#c0392b" opacity="0.55"/>
+      <text x="748" y="194" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">дефект</text>
+      <text x="600" y="332" font-size="11" fill="#5d6b7a">600 × 400 мм, шаг ≈ 55 мм; X→, Y↓; одна точка = один УЗ-выстрел</text>
+      <text x="600" y="352" font-size="11" fill="#2b3440">В будущем — шаговые двигатели / ручной сканер по сетке.</text>
+      <text x="600" y="372" font-size="11" fill="#2b3440">Для курсового достаточно ручного переноса держателя по разметке.</text>
+    </svg>

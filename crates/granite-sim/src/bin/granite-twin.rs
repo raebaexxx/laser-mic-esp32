@@ -290,10 +290,11 @@ fn run() -> Result<ExitCode, String> {
             print!("{}", us_format_table(&result.entries));
             println!();
             println!(
-                "{}/{} scenarios matched; index: {}",
+                "{}/{} scenarios matched; index: {}; lab: {}",
                 result.matched,
                 result.entries.len(),
-                result.index_path.display()
+                result.index_path.display(),
+                result.lab_path.display()
             );
             Ok(ExitCode::SUCCESS)
         }
