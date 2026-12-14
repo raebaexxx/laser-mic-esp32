@@ -401,35 +401,93 @@ const JS: &str = r##"
     viewX = W / 2;
     viewY = H / 2;
   }
+  // Near-plane clipping keeps large faces (bench, wall, slab) alive when the
+  // camera zooms in and part of a polygon goes behind the eye.  Without this
+  // whole faces used to vanish as soon as one corner crossed the near plane.
+  const NEAR = 4;
+  function camPoint(p) {
+    const dx = p[0] - eye[0], dy = p[1] - eye[1], dz = p[2] - eye[2];
+    return [
+      dx * vright[0] + dy * vright[1] + dz * vright[2],
+      dx * vup[0] + dy * vup[1] + dz * vup[2],
+      dx * vfwd[0] + dy * vfwd[1] + dz * vfwd[2]
+    ];
+  }
+  function projCam(c) {
+    return [viewX + c[0] * focal / c[2], viewY - c[1] * focal / c[2], c[2]];
+  }
   function project(p) {
     if (!p || !isFinite(p[0]) || !isFinite(p[1]) || !isFinite(p[2])) return null;
-    const d = sub(p, eye);
-    const z = dot(d, vfwd);
-    if (z < 8) return null;
-    return [viewX + dot(d, vright) * focal / z, viewY - dot(d, vup) * focal / z, z];
+    const c = camPoint(p);
+    if (c[2] < NEAR) return null;
+    return projCam(c);
+  }
+  function clipPoly(pts, near) {
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const ain = a[2] >= near, bin = b[2] >= near;
+      if (ain) out.push(a);
+      if (ain !== bin) {
+        const t = (near - a[2]) / (b[2] - a[2]);
+        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, near]);
+      }
+    }
+    return out;
+  }
+  function clipSeg(a, b, near) {
+    const ain = a[2] >= near, bin = b[2] >= near;
+    if (!ain && !bin) return null;
+    if (ain && bin) return [a, b];
+    const t = (near - a[2]) / (b[2] - a[2]);
+    const m = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, near];
+    return ain ? [a, m] : [m, b];
+  }
+  function strokeSeg(a, b, color, width) {
+    const s = clipSeg(camPoint(a), camPoint(b), NEAR);
+    if (!s) return;
+    const p = projCam(s[0]), q = projCam(s[1]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 1;
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    ctx.lineTo(q[0], q[1]);
+    ctx.stroke();
   }
 
   // ------------------------------------------------------------- draw queue
-  let queue = [], underQueue = [], overlay = [], labels = [], cellHits = [], targetQueue = null;
+  let queue = [], underQueue = [], overlay = [], labels = [], drawnLabels = [], cellHits = [], targetQueue = null;
   function pushItem(item) { (targetQueue || queue).push(item); }
-  function qface(points, fill, edge, lw, forceZ, zBias) {
-    const pp = [];
-    let z = 0;
-    for (const p of points) {
-      const s = project(p);
-      if (!s) return null;
-      pp.push(s);
-      z += s[2];
+  function qface(points, fill, edge, lw, forceZ, zBias, normal) {
+    if (normal) {
+      let cx = 0, cy = 0, cz = 0;
+      for (const p of points) { cx += p[0]; cy += p[1]; cz += p[2]; }
+      const n = points.length || 1;
+      cx /= n; cy /= n; cz /= n;
+      if (normal[0] * (eye[0] - cx) + normal[1] * (eye[1] - cy) + normal[2] * (eye[2] - cz) <= 0) return null;
     }
-    z /= points.length;
+    const cp = [];
+    for (const p of points) {
+      if (!p || !isFinite(p[0]) || !isFinite(p[1]) || !isFinite(p[2])) return null;
+      cp.push(camPoint(p));
+    }
+    const clipped = clipPoly(cp, NEAR);
+    if (clipped.length < 3) return null;
+    let z = 0;
+    for (const c of clipped) z += c[2];
+    z /= clipped.length;
     if (forceZ !== undefined && forceZ !== null) z = forceZ;
     if (zBias) z -= zBias;
     pushItem({
       z: z,
       draw() {
         ctx.beginPath();
-        ctx.moveTo(pp[0][0], pp[0][1]);
-        for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i][0], pp[i][1]);
+        let p0 = projCam(clipped[0]);
+        ctx.moveTo(p0[0], p0[1]);
+        for (let i = 1; i < clipped.length; i++) {
+          const p = projCam(clipped[i]);
+          ctx.lineTo(p[0], p[1]);
+        }
         ctx.closePath();
         ctx.fillStyle = fill;
         ctx.fill();
@@ -440,11 +498,13 @@ const JS: &str = r##"
         }
       }
     });
-    return pp;
+    return clipped.map(projCam);
   }
   function qline(a, b, color, width, forceZ) {
-    const p = project(a), q = project(b);
-    if (!p || !q) return;
+    if (!a || !b) return;
+    const s = clipSeg(camPoint(a), camPoint(b), NEAR);
+    if (!s) return;
+    const p = projCam(s[0]), q = projCam(s[1]);
     const z = (forceZ !== undefined && forceZ !== null) ? forceZ : (p[2] + q[2]) / 2;
     pushItem({
       z: z,
@@ -460,35 +520,64 @@ const JS: &str = r##"
     });
   }
   function qpoly(points, color, width, forceZ, dash) {
-    const pp = [];
-    let z = 0;
-    let count = 0;
-    for (const p of points) {
-      const s = project(p);
+    if (!points || points.length < 2) return null;
+    const out = [];
+    for (let i = 0; i < points.length - 1; i++) {
+      const a = points[i], b = points[i + 1];
+      if (!a || !b || !isFinite(a[0] + a[1] + a[2]) || !isFinite(b[0] + b[1] + b[2])) continue;
+      const s = clipSeg(camPoint(a), camPoint(b), NEAR);
       if (!s) continue;
-      pp.push(s);
-      z += s[2];
-      count += 1;
+      const p = projCam(s[0]), q = projCam(s[1]);
+      let z = (forceZ !== undefined && forceZ !== null) ? forceZ : (p[2] + q[2]) / 2;
+      pushItem({
+        z: z,
+        draw() {
+          ctx.save();
+          if (dash) ctx.setLineDash(dash);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width || 1.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p[0], p[1]);
+          ctx.lineTo(q[0], q[1]);
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+      out.push(q);
     }
-    if (count < 2) return null;
-    z /= count;
-    if (forceZ !== undefined && forceZ !== null) z = forceZ;
-    pushItem({
-      z: z,
-      draw() {
-        ctx.save();
-        if (dash) ctx.setLineDash(dash);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = width || 1.4;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(pp[0][0], pp[0][1]);
-        for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i][0], pp[i][1]);
-        ctx.stroke();
-        ctx.restore();
-      }
-    });
-    return pp;
+    return out.length ? out : null;
+  }
+  function strokeClippedPoly(points, color, width, dash, close) {
+    if (!points || points.length < 2) return;
+    const n = points.length;
+    const count = close ? n : n - 1;
+    const chunks = [];
+    let prevEnd = null;
+    for (let i = 0; i < count; i++) {
+      const a = points[i], b = points[(i + 1) % n];
+      if (!a || !b) { chunks.push(null); prevEnd = null; continue; }
+      const s = clipSeg(camPoint(a), camPoint(b), NEAR);
+      if (!s) { chunks.push(null); prevEnd = null; continue; }
+      const p = projCam(s[0]), q = projCam(s[1]);
+      const joins = prevEnd && Math.hypot(prevEnd[0] - p[0], prevEnd[1] - p[1]) < 0.01;
+      chunks.push({ p: p, q: q, joins: joins });
+      prevEnd = q;
+    }
+    ctx.save();
+    if (dash) ctx.setLineDash(dash);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 1.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    let open = false;
+    for (const seg of chunks) {
+      if (!seg) { open = false; continue; }
+      if (!seg.joins) { ctx.moveTo(seg.p[0], seg.p[1]); open = true; }
+      if (open) ctx.lineTo(seg.q[0], seg.q[1]);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
   function qdot(p, radius, color, glow, zBias) {
     const s = project(p);
@@ -533,11 +622,11 @@ const JS: &str = r##"
     const front = flat ? top : shade(color, 0.82);
     const back = flat ? top : shade(color, 0.55);
     const side = flat ? top : shade(color, 0.67);
-    qface([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], top, edge, 1);
-    qface([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], front, edge, 1);
-    qface([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], side, edge, 1);
-    qface([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], back, edge, 1);
-    qface([[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], side, edge, 1);
+    qface([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], top, edge, 1, undefined, 0, [0, 0, 1]);
+    qface([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], front, edge, 1, undefined, 0, [0, -1, 0]);
+    qface([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], side, edge, 1, undefined, 0, [1, 0, 0]);
+    qface([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], back, edge, 1, undefined, 0, [0, 1, 0]);
+    qface([[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], side, edge, 1, undefined, 0, [-1, 0, 0]);
   }
   function cylinder(cx, cy, z0, z1, r, color, edge) {
     const N = 14;
@@ -551,9 +640,11 @@ const JS: &str = r##"
     for (let i = 0; i < N; i++) {
       const j = (i + 1) % N;
       const light = 0.70 + 0.34 * (0.5 + 0.5 * Math.cos((i + 0.5) / N * Math.PI * 2 + 0.8));
-      qface([bottom[i], bottom[j], topRing[j], topRing[i]], shade(color, light), edge, 0.9);
+      const a = (i + 0.5) / N * Math.PI * 2;
+      qface([bottom[i], bottom[j], topRing[j], topRing[i]], shade(color, light), edge, 0.9,
+        undefined, 0, [Math.cos(a), Math.sin(a), 0]);
     }
-    qface(topRing, shade(color, 1.16), edge, 0.9);
+    qface(topRing, shade(color, 1.16), edge, 0.9, undefined, 0, [0, 0, 1]);
   }
   function cubicPoints(a, b, c, d, steps) {
     const out = [];
@@ -611,16 +702,12 @@ const JS: &str = r##"
   function floorGrid() {
     ctx.lineWidth = 1;
     for (let x = -220; x <= 220; x += 20) {
-      const a = project([x, -170, 0]), b = project([x, 150, 0]);
-      if (!a || !b) continue;
-      ctx.strokeStyle = x % 100 === 0 ? 'rgba(76, 201, 240, .10)' : 'rgba(76, 201, 240, .035)';
-      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      strokeSeg([x, -170, 0], [x, 150, 0],
+        x % 100 === 0 ? 'rgba(76, 201, 240, .10)' : 'rgba(76, 201, 240, .035)', 1);
     }
     for (let y = -170; y <= 150; y += 20) {
-      const a = project([-220, y, 0]), b = project([220, y, 0]);
-      if (!a || !b) continue;
-      ctx.strokeStyle = y % 100 === 0 ? 'rgba(76, 201, 240, .10)' : 'rgba(76, 201, 240, .035)';
-      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      strokeSeg([-220, y, 0], [220, y, 0],
+        y % 100 === 0 ? 'rgba(76, 201, 240, .10)' : 'rgba(76, 201, 240, .035)', 1);
     }
   }
   function drawWall() {
@@ -700,13 +787,15 @@ const JS: &str = r##"
       const cx = 100, cz = 60;
       return [cx + (p[0] - cx) * 1.06, p[1] + 0.15, cz + (p[2] - cz) * 1.08];
     });
-    qface(bezel, '#0a121e', '#2b425c', 1.2, undefined, 0.1);
+    qface(bezel, '#0a121e', '#2b425c', 1.2, undefined, 0.1, [0, -1, 0]);
+    qface(bezel.map((p) => [p[0], p[1] + 0.35, p[2]]), '#101b2a', '#24384f', 1.0, undefined, 0.1, [0, 1, 0]);
     label([100, -36, 77], 'ПК · анализ и отчёт', '#4cc9f0');
 
-    const p1 = project(SCREEN[0]), p2 = project(SCREEN[1]);
-    if (p1 && p2) {
+    const screenCenterZ = camPoint([100, -36, 60])[2];
+    const lookingAtFront = eye[1] < -36;
+    if (lookingAtFront) {
       pushItem({
-        z: (p1[2] + p2[2]) / 2 - 0.8,
+        z: screenCenterZ - 1.2,
         draw() { drawLaptopScreen(sc); }
       });
     }
@@ -722,10 +811,18 @@ const JS: &str = r##"
     const dy = (y1 - y0) / sc.rows;
     // Slab sides and their granite speckles live in the lower layer so they
     // can never overpaint the scan grid on the top face.
-    function slabSide(corners, fill, edge, specklePoint, count, offset) {
-      const pp = corners.map(project);
-      if (pp.some((v) => !v)) return;
-      const z = (pp[0][2] + pp[1][2] + pp[2][2] + pp[3][2]) / 4;
+    function slabSide(corners, fill, edge, specklePoint, count, offset, normal) {
+      const cxw = (corners[0][0] + corners[1][0] + corners[2][0] + corners[3][0]) / 4;
+      const cyw = (corners[0][1] + corners[1][1] + corners[2][1] + corners[3][1]) / 4;
+      const czw = (corners[0][2] + corners[1][2] + corners[2][2] + corners[3][2]) / 4;
+      if (normal[0] * (eye[0] - cxw) + normal[1] * (eye[1] - cyw) + normal[2] * (eye[2] - czw) <= 0) return;
+      const cp = corners.map(camPoint);
+      const clipped = clipPoly(cp, NEAR);
+      if (clipped.length < 3) return;
+      const pp = clipped.map(projCam);
+      let z = 0;
+      for (const v of pp) z += v[2];
+      z /= pp.length;
       const pts = [];
       for (let i = 0; i < count; i++) {
         const s = sideSpeckles[(i * 7 + offset) % sideSpeckles.length];
@@ -758,16 +855,16 @@ const JS: &str = r##"
     targetQueue = underQueue;
     slabSide([[x0, y0, SLAB_Z0], [x1, y0, SLAB_Z0], [x1, y0, top], [x0, y0, top]],
       rgb([104, 97, 90]), 'rgba(8,14,22,.45)',
-      (u, v) => [x0 + u * (x1 - x0), y0 - 0.02, SLAB_Z0 + v * h], 38, 0);
+      (u, v) => [x0 + u * (x1 - x0), y0 - 0.02, SLAB_Z0 + v * h], 38, 0, [0, -1, 0]);
     slabSide([[x0, y1, SLAB_Z0], [x1, y1, SLAB_Z0], [x1, y1, top], [x0, y1, top]],
       rgb([72, 67, 62]), 'rgba(8,14,22,.45)',
-      (u, v) => [x1 - u * (x1 - x0), y1 + 0.02, SLAB_Z0 + v * h], 20, 5);
+      (u, v) => [x1 - u * (x1 - x0), y1 + 0.02, SLAB_Z0 + v * h], 20, 5, [0, 1, 0]);
     slabSide([[x1, y0, SLAB_Z0], [x1, y1, SLAB_Z0], [x1, y1, top], [x1, y0, top]],
       rgb([88, 82, 76]), 'rgba(8,14,22,.45)',
-      (u, v) => [x1 + 0.02, y0 + u * (y1 - y0), SLAB_Z0 + v * h], 22, 11);
+      (u, v) => [x1 + 0.02, y0 + u * (y1 - y0), SLAB_Z0 + v * h], 22, 11, [1, 0, 0]);
     slabSide([[x0, y0, SLAB_Z0], [x0, y1, SLAB_Z0], [x0, y1, top], [x0, y0, top]],
       rgb([80, 75, 69]), 'rgba(8,14,22,.45)',
-      (u, v) => [x0 - 0.02, y1 - u * (y1 - y0), SLAB_Z0 + v * h], 18, 17);
+      (u, v) => [x0 - 0.02, y1 - u * (y1 - y0), SLAB_Z0 + v * h], 18, 17, [-1, 0, 0]);
     qline([x0, y0, SLAB_Z0], [x1, y0, SLAB_Z0], 'rgba(8, 14, 22, .55)', 1);
     targetQueue = null;
 
@@ -895,29 +992,30 @@ const JS: &str = r##"
           ctx.shadowBlur = 9;
           for (const ring of rings) {
             const pts = [];
-            for (let i = 0; i <= 24; i++) {
-              const a = i / 24 * Math.PI * 2;
-              pts.push(project([
+            for (let i = 0; i < 26; i++) {
+              const a = i / 26 * Math.PI * 2;
+              pts.push([
                 ring.a[0] + (ring.u[0] * Math.cos(a) + ring.v[0] * Math.sin(a)) * r,
                 ring.a[1] + (ring.u[1] * Math.cos(a) + ring.v[1] * Math.sin(a)) * r,
                 ring.a[2] + (ring.u[2] * Math.cos(a) + ring.v[2] * Math.sin(a)) * r
-              ]));
+              ]);
             }
-            if (pts.some((p) => !p)) continue;
             if (ring.u[2] === 0 && ring.v[2] === 0) {
-              ctx.fillStyle = 'rgba(255, 90, 115, .18)';
-              ctx.beginPath();
-              ctx.moveTo(pts[0][0], pts[0][1]);
-              for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-              ctx.closePath();
-              ctx.fill();
+              const cp = pts.map(camPoint);
+              const cl = clipPoly(cp, NEAR);
+              if (cl.length >= 3) {
+                const pp = cl.map(projCam);
+                ctx.fillStyle = 'rgba(255, 90, 115, .18)';
+                ctx.beginPath();
+                ctx.moveTo(pp[0][0], pp[0][1]);
+                for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i][0], pp[i][1]);
+                ctx.closePath();
+                ctx.fill();
+                strokeClippedPoly(pts, 'rgba(255, 138, 156, .88)', 1.35, null, true);
+              }
+            } else {
+              strokeClippedPoly(pts, 'rgba(255, 138, 156, .88)', 1.35, null, true);
             }
-            ctx.strokeStyle = 'rgba(255, 138, 156, .88)';
-            ctx.lineWidth = 1.35;
-            ctx.beginPath();
-            ctx.moveTo(pts[0][0], pts[0][1]);
-            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-            ctx.stroke();
           }
           ctx.restore();
         }
@@ -947,20 +1045,19 @@ const JS: &str = r##"
         pushItem({
           z: c[2] - 2.2,
           draw() {
-            const pp = pts.map(project);
-            if (pp.some((p) => !p)) return;
-            ctx.save();
-            ctx.fillStyle = 'rgba(246, 195, 67, .24)';
-            ctx.beginPath();
-            ctx.moveTo(pp[0][0], pp[0][1]);
-            for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i][0], pp[i][1]);
-            ctx.closePath();
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(246, 195, 67, .95)';
-            ctx.lineWidth = 1.5;
-            ctx.setLineDash([5, 4]);
-            ctx.stroke();
-            ctx.restore();
+            const cl = clipPoly(pts.map(camPoint), NEAR);
+            if (cl.length >= 3) {
+              const pp = cl.map(projCam);
+              ctx.save();
+              ctx.fillStyle = 'rgba(246, 195, 67, .24)';
+              ctx.beginPath();
+              ctx.moveTo(pp[0][0], pp[0][1]);
+              for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i][0], pp[i][1]);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+            strokeClippedPoly(pts, 'rgba(246, 195, 67, .95)', 1.5, [5, 4], true);
           }
         });
       }
@@ -1121,7 +1218,7 @@ const JS: &str = r##"
     }
     const pts = [];
     for (let i = 0; i <= 20; i++) pts.push(bezier(a, b, c, i / 20));
-    qpoly(pts, 'rgba(76, 201, 240, .08)', 1.2);
+    strokeClippedPoly(pts, 'rgba(76, 201, 240, .20)', 1.4, null, false);
     const lost = (sc.network_lost || 0) > 0;
     for (let i = 0; i < 10; i++) {
       const u = ((state.clock * 0.5) + i / 10) % 1;
@@ -1323,6 +1420,8 @@ const JS: &str = r##"
     if (!state.labels) return;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
+    const placed = [];
+    const overlaps = (a, b) => !(a.x2 <= b.x1 || b.x2 <= a.x1 || a.y2 <= b.y1 || b.y2 <= a.y1);
     for (const item of labels) {
       const s = project(item.p);
       if (!s) continue;
@@ -1330,10 +1429,41 @@ const JS: &str = r##"
       const font = item.small ? 10 : 11;
       ctx.font = '600 ' + font + 'px ui-monospace, SFMono-Regular, Menlo, monospace';
       const width = ctx.measureText(item.text).width;
-      const bx = s[0] - width / 2 - 5;
-      const by = s[1] - 9;
-      rrect(bx, by, width + 10, 18, 5);
-      ctx.fillStyle = 'rgba(5, 12, 21, .78)';
+      const bw = width + 10, bh = 18;
+      const candidates = [
+        [0, 0], [0, -24], [0, 24], [-bw * 0.55, -18], [bw * 0.55, -18],
+        [-bw * 0.55, 18], [bw * 0.55, 18], [0, -48], [0, 48], [-bw * 0.85, 0], [bw * 0.85, 0]
+      ];
+      let bx = s[0] - bw / 2, by = s[1] - bh / 2;
+      let chosen = null;
+      for (const off of candidates) {
+        const cx = clamp(s[0] - bw / 2 + off[0], 6, W - bw - 6);
+        const cy = clamp(s[1] - bh / 2 + off[1], 6, H - bh - 6);
+        const box = { x1: cx, y1: cy, x2: cx + bw, y2: cy + bh };
+        let hit = false;
+        for (const p of placed) if (overlaps(box, p)) { hit = true; break; }
+        if (!hit) { chosen = { box: box, bx: cx, by: cy }; break; }
+      }
+      if (!chosen) {
+        bx = clamp(bx, 6, W - bw - 6);
+        by = clamp(by, 6, H - bh - 6);
+        chosen = { box: { x1: bx, y1: by, x2: bx + bw, y2: by + bh }, bx: bx, by: by };
+      }
+      bx = chosen.bx; by = chosen.by;
+      placed.push(chosen.box);
+      // Leader from anchor to the label when the label had to move away.
+      const mx = bx + bw / 2, my = by + bh / 2;
+      if (Math.hypot(mx - s[0], my - s[1]) > 4) {
+        ctx.strokeStyle = 'rgba(76, 201, 240, .35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(s[0], s[1]);
+        ctx.lineTo(clamp(s[0], bx, bx + bw), clamp(s[1], by, by + bh));
+        ctx.stroke();
+      }
+      drawnLabels.push({ text: item.text, x: bx + bw / 2, y: by + bh / 2, w: bw, h: bh });
+      rrect(bx, by, bw, bh, 5);
+      ctx.fillStyle = 'rgba(5, 12, 21, .82)';
       ctx.fill();
       ctx.strokeStyle = 'rgba(76, 201, 240, .30)';
       ctx.lineWidth = 1;
@@ -1371,6 +1501,7 @@ const JS: &str = r##"
     underQueue = [];
     overlay = [];
     labels = [];
+    drawnLabels = [];
     cellHits = [];
     targetQueue = null;
     if (!scenes.length) return;
@@ -1643,7 +1774,7 @@ const JS: &str = r##"
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (activePointers.size === 2) {
       const d = pointerDistance();
-      if (drag.pinch > 0 && d > 0) goal.dist = clamp(goal.dist * drag.pinch / d, 70, 480);
+      if (drag.pinch > 0 && d > 0) goal.dist = clamp(goal.dist * drag.pinch / d, 82, 480);
       drag.pinch = d;
       drag.moved = true;
       return;
@@ -1653,7 +1784,7 @@ const JS: &str = r##"
       if (Math.hypot(e.clientX - drag.downX, e.clientY - drag.downY) > 5) drag.moved = true;
       drag.lastX = e.clientX; drag.lastY = e.clientY;
       goal.yaw -= dx * 0.006;
-      goal.pitch = clamp(goal.pitch + dy * 0.0045, 0.07, 1.36);
+      goal.pitch = clamp(goal.pitch + dy * 0.0045, 0.16, 1.36);
     }
   });
   function finishPointer(e) {
@@ -1687,15 +1818,15 @@ const JS: &str = r##"
   });
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
-    goal.dist = clamp(goal.dist * Math.exp(e.deltaY * 0.0012), 70, 480);
+    goal.dist = clamp(goal.dist * Math.exp(e.deltaY * 0.0012), 82, 480);
   }, { passive: false });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   $('view-group').querySelectorAll('button').forEach((btn) => {
     btn.addEventListener('click', () => applyViewTarget(btn.getAttribute('data-view')));
   });
-  $('zoom-in').addEventListener('click', () => { goal.dist = clamp(goal.dist * 0.82, 70, 480); });
-  $('zoom-out').addEventListener('click', () => { goal.dist = clamp(goal.dist * 1.22, 70, 480); });
+  $('zoom-in').addEventListener('click', () => { goal.dist = clamp(goal.dist * 0.82, 82, 480); });
+  $('zoom-out').addEventListener('click', () => { goal.dist = clamp(goal.dist * 1.22, 82, 480); });
   $('labels-btn').addEventListener('click', () => {
     state.labels = !state.labels;
     $('labels-btn').classList.toggle('active', state.labels);
@@ -1761,10 +1892,9 @@ const JS: &str = r##"
     state: state, scenes: scenes, cam: cam, goal: goal, project: project,
     selectScenario: selectScenario, setView: applyViewTarget, renderHud: renderHud,
     getCellHits: () => cellHits,
-    getLabels: () => labels.map((item) => {
-      const p = project(item.p);
-      return p ? { text: item.text, x: p[0], y: p[1] } : null;
-    }).filter(Boolean)
+    getLabels: () => drawnLabels.map((item) => ({
+      text: item.text, x: item.x, y: item.y, w: item.w, h: item.h
+    }))
   };
 })();
 "##;
@@ -1785,6 +1915,8 @@ mod tests {
         assert!(html.contains("\"defect\":{\"kind\":\"crack\""));
         assert!(html.contains("requestAnimationFrame"));
         assert!(html.contains("drawLaptopScreen"));
+        assert!(html.contains("clipPoly"));
+        assert!(html.contains("strokeClippedPoly"));
         assert!(!html.contains("http://"));
         assert!(!html.contains("https://"));
         assert!(!html.contains("{{"));
