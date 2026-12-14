@@ -35,6 +35,8 @@
 use std::net::{Ipv4Addr, UdpSocket};
 use std::time::{Duration, Instant};
 
+mod ultrasound;
+
 use anyhow::{anyhow, Result};
 use esp_idf_svc::hal::delay::TickType;
 use esp_idf_svc::hal::i2s::config::{
@@ -118,6 +120,20 @@ fn run() -> Result<()> {
     // unsupported.
     let _ = socket.set_write_timeout(Some(Duration::from_millis(100)));
     info!("streaming to {host_ip}:{host_port}");
+
+    let mode = option_env!("GRANITE_MODE").unwrap_or("laser");
+    if mode.eq_ignore_ascii_case("ultrasound") {
+        if let Err(error) = send_status(
+            &socket,
+            &format!(
+                "granite-esp32 ultrasound ready: mode=upv tx_freq=54000 path_mm={}",
+                option_env!("GRANITE_US_PATH_MM").unwrap_or("20")
+            ),
+        ) {
+            warn!("status packet send failed: {error}");
+        }
+        return ultrasound::run(&socket, peripherals.pins.gpio25, peripherals.pins.gpio34);
+    }
 
     if let Err(error) = send_status(
         &socket,

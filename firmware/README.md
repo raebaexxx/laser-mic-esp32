@@ -103,6 +103,35 @@ them requires a rebuild (Cargo does not always notice environment changes; use
 
 Pin assignments are in the `I2sDriver::new_std_rx` call.
 
+## Ultrasonic through-transmission mode (UPV)
+
+For the ultrasound branch (see `docs/ultrasound.ru.md`) the same firmware
+binary has a second mode selected at compile time:
+
+```bash
+export GRANITE_MODE=ultrasound
+# optional geometry of the current measurement point
+export GRANITE_US_PATH_MM=20
+export GRANITE_US_X_MM=300
+export GRANITE_US_Y_MM=200
+cargo build --release
+```
+
+Wiring in ultrasound mode:
+
+| ESP32 | Signal | Direction |
+|---|---|---|
+| GPIO25 | 54 kHz tone burst (3 cycles) | output -> TC4427 driver -> TX transducer |
+| GPIO34 | comparator output (LM311 / TLV3501) | input <- receiver chain |
+
+The module `src/ultrasound.rs` generates the burst with 80 MHz GPTimer
+timing, polls the comparator, averages 16 shots and sends `Ultrasound`
+packets (kind 5, 48-byte payload) to the host (`granite-host us-listen`).
+It is a bring-up skeleton: amplitude is a placeholder (ADC peak detector is
+the next hardware step), the scan grid coordinates are compile-time
+constants and the firmware has not yet been flashed or validated on hardware.
+The host `us-listen` command can build a reference from the first capture.
+
 ## Protocol
 
 See `docs/protocol.md`.  The firmware uses:

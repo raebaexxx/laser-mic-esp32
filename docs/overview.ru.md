@@ -168,15 +168,36 @@ PCM1808, ESP32 с Wi-Fi-антенной и ноутбук. Сзади стои�
 
 ## 7. Что уже готово
 
-- Протокол, CRC32, сборка пакетов.
+- Протокол, CRC32, сборка пакетов (включая пакет `Ultrasound`, kind 5).
 - DSP, поиск ударов, моды, затухание.
 - Эталон, классификатор, отчёты.
 - Цифровой двойник и 8/8 тестов.
 - Живой UDP-приёмник и анализ WAV.
-- Прошивка ESP32: компилируется и линкуется, но на реальной плате ещё не
-  запускалась.
+- Прошивка ESP32 (лазерный I2S-режим): компилируется и линкуется, но на реальной плате ещё не запускалась.
 - Интерактивная визуализация: `lab.html` (вся установка и выбор плит),
   `showcase.html` (все сценарии) и `scope.html` (один сигнал).
+
+### Ультразвуковая ветка (UPV, сквозное прозвучивание)
+
+Параллельно развивается ультразвуковой канал: два пьезодатчика с двух сторон
+плиты через гель, время пролёта + амплитуда, сравнение с эталоном и C-карта.
+Он не заменяет лазерную ветку, а даёт более устойчивый к шуму физический канал.
+
+- Протокол: пакет `Ultrasound` (kind 5) с TOF, амплитудой, координатами x/y.
+- Ядро: `granite-core::ultrasound` + отчёты `us_report` (C-карта и A-скан в HTML).
+- Цифровой двойник: `us-suite` — **8/8 сценариев** (healthy, healthy-noisy,
+  lossy-link, crack, void, delamination, thickness-plus, coupling-loss).
+- Хост: команды `us-listen`, `us-analyze`, `us-reference`.
+- Прошивка: скелет режима `GRANITE_MODE=ultrasound` (GPIO25 — пачка, GPIO34 — компаратор).
+- Документы: [`ultrasound.ru.md`](ultrasound.ru.md) — физика, схема, BOM, план;
+  [`report-ultrasound.html`](report-ultrasound.html) — наглядный отчёт с чертежами и фото.
+
+```bash
+cargo run -p granite-sim --bin granite-twin -- us-suite --out out/us-suite
+cargo run -p granite-host --bin granite-host -- us-analyze \
+  --csv out/us-suite/crack/scan.csv --reference out/us-suite/healthy/reference.txt \
+  --delay-ns 120 --out out/us-host-crack
+```
 
 Ограничения:
 

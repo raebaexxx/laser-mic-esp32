@@ -91,6 +91,35 @@ The firmware sends one hello/status packet after WiFi connects:
 granite-esp32 ready: fs=48000 channels=1 format=i24 packet_frames=256
 ```
 
+## Ultrasonic shot packets (kind 5)
+
+The ultrasound branch uses packet kind `5` with the same 52-byte header and
+CRC32.  `payload_len` is always **48**.  The header carries `sequence` (shot
+counter), `device_id` and `timestamp_ns`; `channels = 0`,
+`samples_per_channel = 0`, `bits_per_sample = 0`, `sample_rate_hz = 0` and
+`sample_format = F32` (ignored).  Payload fields are little-endian:
+
+| Offset | Size | Field | Meaning |
+|---:|---:|---|---|
+| 0 | 8 | `tof_ns` | time of flight from pulse start to comparator capture, ns |
+| 8 | 4 | `amplitude` | peak receiver envelope amplitude, normalised `[0, 1]` |
+| 12 | 4 | `noise_rms` | RMS baseline noise of the receiver |
+| 16 | 4 | `gain_db` | receiver gain, dB |
+| 20 | 4 | `path_mm` | path length assumed by the instrument (nominal thickness), mm |
+| 24 | 4 | `x_mm` | scan-grid x coordinate, mm |
+| 28 | 4 | `y_mm` | scan-grid y coordinate, mm |
+| 32 | 4 | `temperature_c` | slab temperature, °C |
+| 36 | 4 | `tx_freq_hz` | excitation frequency, Hz |
+| 40 | 2 | `n_averages` | number of shots averaged into this record |
+| 42 | 2 | `flags` | bit 0 USABLE, 1 SATURATED, 2 NO_ECHO, 3 COUPLING_FAULT |
+| 44 | 4 | `reserved` | must be zero |
+
+All `f32` fields must be finite; `UltrasoundShot::decode` rejects NaNs and
+infinities.  The protocol crate exposes `UltrasoundShot`, `encode_ultrasound`
+and `PacketView::ultrasound`, and the host receives them with
+`granite-host us-listen`.  Raw A-scan waveforms, when needed, are carried as
+ordinary `Data` packets (sample rate up to 1 MHz per the header rules).
+
 ## Reassembly rules
 
 The host's `StreamAssembler`:

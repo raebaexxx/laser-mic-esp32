@@ -15,6 +15,8 @@ pub mod rng;
 pub mod stats;
 pub mod stream;
 pub mod time;
+pub mod ultrasound;
+pub mod us_report;
 pub mod wav;
 
 pub use analysis::{
@@ -28,6 +30,14 @@ pub use classify::{
 };
 pub use report::{render_html, render_suite_html, GroundTruth, ReportData, SuiteEntry};
 pub use stream::{PacketStats, StreamAssembler, StreamError};
+pub use ultrasound::{
+    analyze_scan, assess_point, pick_first_arrival, UsAnalysisConfig, UsAssessment,
+    UsClassifierConfig, UsPoint, UsPointAssessment, UsReference, UsScan, UsScanAnalysis,
+};
+pub use us_report::{
+    render_us_report_html, render_us_suite_html, write_us_scan_csv, UsAScan, UsGroundTruth,
+    UsReportData, UsSuiteEntry,
+};
 
 /// Run a few fast numerical/protocol sanity checks.
 pub fn selftest() -> Result<(), String> {

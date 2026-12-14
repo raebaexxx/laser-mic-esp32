@@ -5,6 +5,14 @@
 > containing the text `% placeholder schematic`; it has been removed.  This
 > directory is a design brief for the hardware partner.
 
+> **Ultrasound branch (UPV):** the through-transmission hardware brief,
+> analog front-end schematic with nominal values, fixture sketch, timing
+> diagram and staged BOM are in
+> [`docs/ultrasound.ru.md`](../docs/ultrasound.ru.md),
+> [`docs/report-ultrasound.html`](../docs/report-ultrasound.html) and
+> [`bom/ultrasound-bom.csv`](../bom/ultrasound-bom.csv).  The sections below
+> describe the original laser-vibrometer channel.
+
 ## Block diagram
 
 ```text

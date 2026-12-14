@@ -46,12 +46,20 @@ transport, analysis and reporting chain end-to-end.
 | Interactive suite dashboard with all scenarios in one page | Implemented |
 | Digital twin: plate model, defects, sensor, network impairments | Implemented; 8/8 validation scenarios pass |
 | Host: live UDP receiver, WAV analyser, reference builder | Implemented; UDP loopback test passes |
-| ESP32 firmware (Rust, ESP-IDF, I2S + WiFi/UDP) | Compiles and links with ESP-IDF v5.5; not yet flashed on hardware |
+| Ultrasound branch: protocol, UPV analysis, C-scan, host CLI | Implemented and unit-tested |
+| Ultrasound digital twin (`us-suite`) | Implemented; 8/8 validation scenarios pass |
+| ESP32 firmware — laser I2S mode (Rust, ESP-IDF) | Compiles and links with ESP-IDF v5.5; not yet flashed on hardware |
+| ESP32 firmware — ultrasound mode skeleton | Source added (`GRANITE_MODE=ultrasound`); not yet compiled/flashed on hardware |
 | Hardware schematic / PCB | Not in this repository; see `hardware/README.md` |
 
 The host workspace builds and tests with stable Rust and **no external
 crates**.  The firmware is a separate, workspace-excluded crate because it
 needs the Xtensa ESP-IDF toolchain.
+
+> **Ultrasound branch (RU):** see [`docs/ultrasound.ru.md`](docs/ultrasound.ru.md)
+> and the illustrated report [`docs/report-ultrasound.html`](docs/report-ultrasound.html)
+> for the through-transmission UPV method, BOM and plan; run
+> `cargo run -p granite-sim --bin granite-twin -- us-suite --out out/us-suite`.
 
 ---
 
@@ -97,6 +105,18 @@ cargo clippy --workspace --all-targets -- -D warnings
 ```bash
 cargo run -p granite-sim --bin granite-twin -- suite --out out/suite
 ```
+
+Ultrasonic through-transmission branch (UPV) has its own scenarios, reports
+and index:
+
+```bash
+cargo run -p granite-sim --bin granite-twin -- us-suite --out out/us-suite
+```
+
+See [`docs/ultrasound.ru.md`](docs/ultrasound.ru.md) for the physics, analog
+front-end, BOM and bring-up plan, and open
+[`docs/report-ultrasound.html`](docs/report-ultrasound.html) for the illustrated
+report with drawings, photos and component lists.
 
 This writes one report bundle per scenario plus three entry points:
 
@@ -259,11 +279,14 @@ docs/
   dsp.md              algorithms and parameter choices
   digital-twin.md     plate model, scenarios and validation
   hardware.md         analog front-end, ADC, wiring and safety
+  ultrasound.ru.md    ultrasonic UPV branch: physics, analog front-end, BOM, plan
+  report-ultrasound.html  illustrated report for the paired course project
   calibration.md      reference measurement and tap procedure
   roadmap.md          bring-up plan and future work
   BUILD_NOTES.md      toolchain prerequisites and troubleshooting
 bom/
   bom.csv             updated bill of materials
+  ultrasound-bom.csv  ultrasonic UPV branch bill of materials (staged, search queries)
 hardware/
   README.md           schematic status, block diagram and design checklist
 ```

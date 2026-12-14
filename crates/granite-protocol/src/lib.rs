@@ -42,6 +42,21 @@ pub const MAX_SAMPLES_PER_CHANNEL: usize = 512;
 /// Largest supported channel count.
 pub const MAX_CHANNELS: u16 = 8;
 
+/// Fixed payload size of an ultrasonic measurement packet, in bytes.
+pub const ULTRASOUND_PAYLOAD_LEN: usize = 48;
+
+/// Bit flags for [`UltrasoundShot::flags`].
+pub mod us_flags {
+    /// The shot passed the receiver's sanity checks and can be used.
+    pub const USABLE: u16 = 1 << 0;
+    /// The receiver amplifier saturated.
+    pub const SATURATED: u16 = 1 << 1;
+    /// The comparator never fired within the listen window.
+    pub const NO_ECHO: u16 = 1 << 2;
+    /// The operator flagged a suspected coupling problem.
+    pub const COUPLING_FAULT: u16 = 1 << 3;
+}
+
 /// Packet kind.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
@@ -54,6 +69,8 @@ pub enum PacketKind {
     Hello = 3,
     /// Optional acknowledgement (unused by the current firmware).
     Ack = 4,
+    /// One ultrasonic through-transmission shot (fixed 48-byte payload).
+    Ultrasound = 5,
 }
 
 impl TryFrom<u8> for PacketKind {
@@ -65,6 +82,7 @@ impl TryFrom<u8> for PacketKind {
             2 => Ok(Self::Status),
             3 => Ok(Self::Hello),
             4 => Ok(Self::Ack),
+            5 => Ok(Self::Ultrasound),
             other => Err(ProtocolError::UnsupportedKind(other)),
         }
     }
@@ -184,6 +202,113 @@ impl TryFrom<u8> for SampleFormat {
     }
 }
 
+/// One ultrasonic through-transmission measurement.
+///
+/// The payload is a fixed 48-byte little-endian record carried by a packet of
+/// kind [`PacketKind::Ultrasound`].  The header supplies `sequence` (shot
+/// counter), `device_id` and `timestamp_ns`.  Coordinates are cell centres of
+/// the scan grid in millimetres; `path_mm` is the path length assumed by the
+/// instrument (usually the nominal slab thickness).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct UltrasoundShot {
+    /// Time of flight from pulse start to comparator capture, in nanoseconds.
+    pub tof_ns: u64,
+    /// Peak amplitude of the receiver envelope, normalised to `[0, 1]`.
+    pub amplitude: f32,
+    /// RMS baseline noise of the receiver envelope, normalised to `[0, 1]`.
+    pub noise_rms: f32,
+    /// Receiver gain in dB.
+    pub gain_db: f32,
+    /// Assumed acoustic path length in millimetres.
+    pub path_mm: f32,
+    /// Scan grid x coordinate in millimetres.
+    pub x_mm: f32,
+    /// Scan grid y coordinate in millimetres.
+    pub y_mm: f32,
+    /// Slab temperature in degrees Celsius.
+    pub temperature_c: f32,
+    /// Transducer excitation frequency in hertz.
+    pub tx_freq_hz: u32,
+    /// Number of shots averaged into this measurement.
+    pub n_averages: u16,
+    /// Bit flags, see [`us_flags`].
+    pub flags: u16,
+    /// Reserved for future use; must be zero.
+    pub reserved: u32,
+}
+
+impl UltrasoundShot {
+    /// Encode into exactly [`ULTRASOUND_PAYLOAD_LEN`] bytes.
+    pub fn encode(&self, out: &mut [u8]) -> Result<(), ProtocolError> {
+        if out.len() < ULTRASOUND_PAYLOAD_LEN {
+            return Err(ProtocolError::BufferTooSmall);
+        }
+        out[0..8].copy_from_slice(&self.tof_ns.to_le_bytes());
+        out[8..12].copy_from_slice(&self.amplitude.to_le_bytes());
+        out[12..16].copy_from_slice(&self.noise_rms.to_le_bytes());
+        out[16..20].copy_from_slice(&self.gain_db.to_le_bytes());
+        out[20..24].copy_from_slice(&self.path_mm.to_le_bytes());
+        out[24..28].copy_from_slice(&self.x_mm.to_le_bytes());
+        out[28..32].copy_from_slice(&self.y_mm.to_le_bytes());
+        out[32..36].copy_from_slice(&self.temperature_c.to_le_bytes());
+        out[36..40].copy_from_slice(&self.tx_freq_hz.to_le_bytes());
+        out[40..42].copy_from_slice(&self.n_averages.to_le_bytes());
+        out[42..44].copy_from_slice(&self.flags.to_le_bytes());
+        out[44..48].copy_from_slice(&self.reserved.to_le_bytes());
+        Ok(())
+    }
+
+    /// Decode from a 48-byte payload.
+    pub fn decode(bytes: &[u8]) -> Result<Self, ProtocolError> {
+        if bytes.len() != ULTRASOUND_PAYLOAD_LEN {
+            return Err(ProtocolError::BadPayloadLen {
+                expected: ULTRASOUND_PAYLOAD_LEN,
+                actual: bytes.len(),
+            });
+        }
+        let read_f32 = |offset: usize| {
+            f32::from_le_bytes([
+                bytes[offset],
+                bytes[offset + 1],
+                bytes[offset + 2],
+                bytes[offset + 3],
+            ])
+        };
+        let shot = Self {
+            tof_ns: u64::from_le_bytes([
+                bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+            ]),
+            amplitude: read_f32(8),
+            noise_rms: read_f32(12),
+            gain_db: read_f32(16),
+            path_mm: read_f32(20),
+            x_mm: read_f32(24),
+            y_mm: read_f32(28),
+            temperature_c: read_f32(32),
+            tx_freq_hz: u32::from_le_bytes([bytes[36], bytes[37], bytes[38], bytes[39]]),
+            n_averages: u16::from_le_bytes([bytes[40], bytes[41]]),
+            flags: u16::from_le_bytes([bytes[42], bytes[43]]),
+            reserved: u32::from_le_bytes([bytes[44], bytes[45], bytes[46], bytes[47]]),
+        };
+        if !shot.amplitude.is_finite()
+            || !shot.noise_rms.is_finite()
+            || !shot.gain_db.is_finite()
+            || !shot.path_mm.is_finite()
+            || !shot.x_mm.is_finite()
+            || !shot.y_mm.is_finite()
+            || !shot.temperature_c.is_finite()
+        {
+            return Err(ProtocolError::InvalidField("ultrasound float"));
+        }
+        Ok(shot)
+    }
+
+    /// True when the [`us_flags::USABLE`] bit is set.
+    pub fn is_usable(&self) -> bool {
+        self.flags & us_flags::USABLE != 0
+    }
+}
+
 #[inline]
 fn clamp_unit(value: f32) -> f32 {
     value.clamp(-1.0, 1.0)
@@ -292,6 +417,25 @@ impl PacketHeader {
         }
     }
 
+    /// Build an ultrasonic-shot packet header.
+    pub const fn ultrasound(sequence: u32, device_id: u32, timestamp_ns: u64) -> Self {
+        Self {
+            version: VERSION,
+            kind: PacketKind::Ultrasound,
+            flags: 0,
+            sequence,
+            device_id,
+            first_sample_index: sequence as u64,
+            timestamp_ns,
+            sample_rate_hz: 0,
+            channels: 0,
+            samples_per_channel: 0,
+            sample_format: SampleFormat::F32,
+            bits_per_sample: 0,
+            payload_len: ULTRASOUND_PAYLOAD_LEN as u16,
+        }
+    }
+
     /// Check internal consistency.  Does not verify the CRC.
     pub fn validate(&self) -> Result<(), ProtocolError> {
         if self.version != VERSION {
@@ -300,6 +444,13 @@ impl PacketHeader {
         if self.payload_len as usize > MAX_PAYLOAD_LEN {
             return Err(ProtocolError::InvalidField(
                 "payload_len exceeds MTU budget",
+            ));
+        }
+        if self.kind == PacketKind::Ultrasound
+            && self.payload_len as usize != ULTRASOUND_PAYLOAD_LEN
+        {
+            return Err(ProtocolError::InvalidField(
+                "ultrasound payload_len must be 48",
             ));
         }
         if self.kind == PacketKind::Data {
@@ -458,6 +609,28 @@ impl<'a> PacketView<'a> {
         }
         Ok(())
     }
+
+    /// Decode the ultrasonic shot carried by this packet.
+    pub fn ultrasound(&self) -> Result<UltrasoundShot, ProtocolError> {
+        if self.header.kind != PacketKind::Ultrasound {
+            return Err(ProtocolError::InvalidField("packet is not ultrasound"));
+        }
+        UltrasoundShot::decode(self.payload)
+    }
+}
+
+/// Encode an ultrasonic shot packet into `out`.  Returns bytes written.
+pub fn encode_ultrasound(
+    header: &PacketHeader,
+    shot: &UltrasoundShot,
+    out: &mut [u8],
+) -> Result<usize, ProtocolError> {
+    if header.kind != PacketKind::Ultrasound {
+        return Err(ProtocolError::InvalidField("header kind is not ultrasound"));
+    }
+    let mut payload = [0u8; ULTRASOUND_PAYLOAD_LEN];
+    shot.encode(&mut payload)?;
+    encode_packet(header, &payload, out)
 }
 
 /// Encode a complete packet into `out`.  Returns the number of bytes written.
@@ -677,5 +850,72 @@ mod tests {
         assert_eq!(view.header.kind, PacketKind::Status);
         assert_eq!(view.samples_per_channel(), 0);
         assert_eq!(view.payload, b"hello");
+    }
+
+    #[test]
+    fn ultrasound_shot_roundtrip() {
+        let shot = UltrasoundShot {
+            tof_ns: 4_243,
+            amplitude: 0.55,
+            noise_rms: 0.004,
+            gain_db: 66.0,
+            path_mm: 20.0,
+            x_mm: 300.0,
+            y_mm: 200.0,
+            temperature_c: 21.5,
+            tx_freq_hz: 54_000,
+            n_averages: 32,
+            flags: us_flags::USABLE,
+            reserved: 0,
+        };
+        let header = PacketHeader::ultrasound(7, 42, 1_234_567);
+        let mut buf = [0u8; 128];
+        let n = encode_ultrasound(&header, &shot, &mut buf).unwrap();
+        assert_eq!(n, HEADER_LEN + ULTRASOUND_PAYLOAD_LEN);
+        let view = PacketView::decode(&buf[..n]).unwrap();
+        assert_eq!(view.header.kind, PacketKind::Ultrasound);
+        assert_eq!(view.header.sequence, 7);
+        assert_eq!(view.ultrasound().unwrap(), shot);
+    }
+
+    #[test]
+    fn ultrasound_rejects_wrong_payload_length() {
+        let mut header = PacketHeader::ultrasound(1, 1, 0);
+        header.payload_len = 32;
+        assert!(header.validate().is_err());
+        let bad = PacketHeader::status(1, 1, 0, 0, "hello");
+        let mut buf = [0u8; 128];
+        let n = encode_packet(&bad, b"hello", &mut buf).unwrap();
+        let view = PacketView::decode(&buf[..n]).unwrap();
+        assert!(matches!(
+            view.ultrasound(),
+            Err(ProtocolError::InvalidField(_))
+        ));
+    }
+
+    #[test]
+    fn corrupted_ultrasound_packet_is_rejected() {
+        let shot = UltrasoundShot {
+            tof_ns: 1_000,
+            amplitude: 0.5,
+            noise_rms: 0.01,
+            gain_db: 60.0,
+            path_mm: 20.0,
+            x_mm: 0.0,
+            y_mm: 0.0,
+            temperature_c: 20.0,
+            tx_freq_hz: 54_000,
+            n_averages: 1,
+            flags: us_flags::USABLE,
+            reserved: 0,
+        };
+        let header = PacketHeader::ultrasound(1, 1, 0);
+        let mut buf = [0u8; 128];
+        let n = encode_ultrasound(&header, &shot, &mut buf).unwrap();
+        buf[n - 1] ^= 0x01;
+        assert!(matches!(
+            PacketView::decode(&buf[..n]),
+            Err(ProtocolError::CrcMismatch { .. })
+        ));
     }
 }

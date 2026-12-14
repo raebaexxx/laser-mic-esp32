@@ -7,6 +7,11 @@ use granite_core::classify::Condition;
 use granite_sim::lab::write_lab;
 use granite_sim::scenario::{catalog, find, run_scenario};
 use granite_sim::suite::{format_table, is_match, run_suite, write_bundle, SuiteOptions};
+use granite_sim::ultrasound::{
+    catalog as us_catalog, find as find_us, format_table as us_format_table,
+    is_match as us_is_match, run_scenario as run_us_scenario, run_suite as run_us_suite,
+    write_bundle as write_us_bundle, UsScenarioRun, UsSuiteOptions,
+};
 use granite_sim::visual::write_scope;
 
 fn main() -> ExitCode {
@@ -184,7 +189,112 @@ fn run() -> Result<ExitCode, String> {
                 crack.assessment.anomaly_score,
                 crack.assessment.condition
             );
+            // Ultrasonic pipeline smoke test.
+            let us_healthy =
+                run_us_scenario(&find_us("healthy").ok_or("missing us healthy")?, 1234)
+                    .map_err(|error| error.to_string())?;
+            let us_crack = run_us_scenario(&find_us("crack").ok_or("missing us crack")?, 1234)
+                .map_err(|error| error.to_string())?;
+            if us_healthy.analysis.assessment.condition != Condition::Healthy {
+                return Err("ultrasonic healthy scenario was not healthy".to_string());
+            }
+            if us_crack.analysis.assessment.condition == Condition::Healthy {
+                return Err("ultrasonic crack scenario was classified as healthy".to_string());
+            }
+            println!(
+                "us healthy: V {:.0} m/s, score {:.1} ({})",
+                us_healthy.analysis.assessment.mean_velocity_mps,
+                us_healthy.analysis.assessment.anomaly_score,
+                us_healthy.analysis.assessment.condition
+            );
+            println!(
+                "us crack:   V {:.0} m/s, score {:.1} ({})",
+                us_crack.analysis.assessment.mean_velocity_mps,
+                us_crack.analysis.assessment.anomaly_score,
+                us_crack.analysis.assessment.condition
+            );
             println!("digital-twin self-test: ok");
+            Ok(ExitCode::SUCCESS)
+        }
+        "us-list" => {
+            for scenario in us_catalog() {
+                println!(
+                    "{:<18} {:<10} {}",
+                    scenario.id,
+                    scenario.expected.label(),
+                    scenario.title
+                );
+                println!("  {}", scenario.description);
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        "us-run" => {
+            let id = flag(&args, "--scenario").unwrap_or_else(|| "healthy".to_string());
+            let seed = flag(&args, "--seed")
+                .and_then(|value| value.parse::<u64>().ok())
+                .unwrap_or(0x5eed_1234);
+            let scenario =
+                find_us(&id).ok_or_else(|| format!("unknown ultrasound scenario '{id}'"))?;
+            let output = flag(&args, "--out")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("out/us").join(&scenario.id));
+            let run = run_us_scenario(&scenario, seed).map_err(|error| error.to_string())?;
+            let bundle = write_us_bundle(&run, &output).map_err(|error| error.to_string())?;
+            print_us_run(&run);
+            println!("report: {}", bundle.report_html.display());
+            println!("scan:   {}", bundle.scan_csv.display());
+            println!("wav:    {}", bundle.ascan_wav.display());
+            Ok(ExitCode::SUCCESS)
+        }
+        "us-suite" => {
+            let output = flag(&args, "--out")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("out/us-suite"));
+            let seed = flag(&args, "--seed")
+                .and_then(|value| value.parse::<u64>().ok())
+                .unwrap_or(0x5eed_1234);
+            let ids = flag(&args, "--only")
+                .map(|value| {
+                    value
+                        .split(',')
+                        .map(|part| part.trim().to_string())
+                        .filter(|part| !part.is_empty())
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            let options = UsSuiteOptions {
+                output_dir: output,
+                seed,
+                scenario_ids: ids,
+            };
+            let result = run_us_suite(&options, |run, bundle| {
+                let status = if us_is_match(
+                    run.scenario.expected.label(),
+                    run.analysis.assessment.condition.label(),
+                ) {
+                    "PASS"
+                } else {
+                    "FAIL"
+                };
+                println!(
+                    "[{status}] {:<18} expected {:<8} predicted {:<8} score {:>5.1}  -> {}",
+                    run.scenario.id,
+                    run.scenario.expected.label(),
+                    run.analysis.assessment.condition.label(),
+                    run.analysis.assessment.anomaly_score,
+                    bundle.report_html.display()
+                );
+            })
+            .map_err(|error| error.to_string())?;
+            println!();
+            print!("{}", us_format_table(&result.entries));
+            println!();
+            println!(
+                "{}/{} scenarios matched; index: {}",
+                result.matched,
+                result.entries.len(),
+                result.index_path.display()
+            );
             Ok(ExitCode::SUCCESS)
         }
         other => Err(format!("unknown command '{other}' (try --help)")),
@@ -233,9 +343,35 @@ fn print_run(run: &granite_sim::ScenarioRun) {
     }
 }
 
+fn print_us_run(run: &UsScenarioRun) {
+    let assessment = &run.analysis.assessment;
+    println!("scenario:  {} ({})", run.scenario.title, run.scenario.id);
+    println!(
+        "expected:  {} / predicted: {}",
+        run.scenario.expected.label(),
+        assessment.condition.label()
+    );
+    println!(
+        "score:     {:.1} (confidence {:.0}%)",
+        assessment.anomaly_score,
+        assessment.confidence * 100.0
+    );
+    println!(
+        "velocity:  mean {:.0} m/s, min {:.0} m/s (reference {:.0} m/s)",
+        assessment.mean_velocity_mps, assessment.min_velocity_mps, run.reference.velocity_mps
+    );
+    println!(
+        "points:    {} valid / {} missing; datagrams {} ({} invalid)",
+        assessment.valid_points, assessment.missing_points, run.datagrams, run.invalid_packets
+    );
+    for flag in &assessment.flags {
+        println!("  - {flag}");
+    }
+}
+
 fn usage() {
     println!(
-        "granite-twin — physics-inspired digital twin for granite impact-modal NDT\n\
+        "granite-twin — physics-inspired digital twin for granite NDT\n\
          \n\
          USAGE:\n\
          \x20 granite-twin list\n\
@@ -243,17 +379,26 @@ fn usage() {
          \x20 granite-twin scope [--scenario ID] [--seed N] [--out FILE]\n\
          \x20 granite-twin suite [--out DIR] [--seed N] [--only id1,id2,...]\n\
          \x20 granite-twin lab [--out FILE] [--seed N]\n\
+         \x20 granite-twin us-list\n\
+         \x20 granite-twin us-run [--scenario ID] [--seed N] [--out DIR]\n\
+         \x20 granite-twin us-suite [--out DIR] [--seed N] [--only id1,id2,...]\n\
          \x20 granite-twin selftest\n\
          \n\
          SCENARIOS:\n\
          \x20 healthy, healthy-noisy, lossy-link, crack, delamination, void,\n\
          \x20 thickness-plus, overloaded\n\
          \n\
+         ULTRASONIC SCENARIOS (us-suite):\n\
+         \x20 healthy, healthy-noisy, lossy-link, crack, void, delamination,\n\
+         \x20 thickness-plus, coupling-loss\n\
+         \n\
          OUTPUT:\n\
          \x20 Each run writes capture.wav, report.html, scope.html, modes.csv,\n\
          \x20 features.csv, events.csv, reference.txt and summary.txt.  `suite`\n\
          \x20 also writes index.html, showcase.html and the interactive 3D\n\
          \x20 lab.html.  Open lab.html to see the rig and click through the\n\
-         \x20 slabs; scope.html is the single-capture instrument view."
+         \x20 slabs; scope.html is the single-capture instrument view.\n\
+         \x20 Ultrasonic runs write report.html, scan.csv, ascan.wav,\n\
+         \x20 reference.txt and summary.txt; `us-suite` writes index.html."
     );
 }

@@ -5,8 +5,11 @@ use std::process::ExitCode;
 
 use granite_core::analysis::AnalysisConfig;
 use granite_core::classify::{Condition, ReferenceProfile, SlabDescriptor};
+use granite_core::ultrasound::{analyze_scan, UsAnalysisConfig, UsReference};
 use granite_host::{
-    assess, load_wav, receive_udp, reference_from_capture, write_bundle, ReceiveOptions,
+    assess, build_us_scan, load_us_scan_csv, load_wav, receive_udp, receive_us_udp,
+    reference_from_capture, us_reference_from_points, write_bundle, write_us_bundle,
+    ReceiveOptions, UsReceiveOptions,
 };
 
 fn main() -> ExitCode {
@@ -29,6 +32,9 @@ fn run() -> Result<ExitCode, String> {
         "listen" => listen(&args),
         "analyze" => analyze(&args),
         "reference" => reference(&args),
+        "us-listen" => us_listen(&args),
+        "us-analyze" => us_analyze(&args),
+        "us-reference" => us_reference(&args),
         "selftest" => {
             granite_core::selftest().map_err(|error| error.to_string())?;
             println!("core self-test: ok");
@@ -258,6 +264,169 @@ fn print_summary(
     println!("report: {}", report.display());
 }
 
+fn us_config(args: &[String]) -> UsAnalysisConfig {
+    let delay_ns = flag(args, "--delay-ns")
+        .and_then(|value| value.parse::<f64>().ok())
+        .unwrap_or(0.0);
+    UsAnalysisConfig::with_delay_ns(delay_ns)
+}
+
+fn load_us_grid_args(args: &[String]) -> (Option<usize>, Option<usize>, Option<f64>, Option<f64>) {
+    let columns = flag(args, "--columns").and_then(|value| value.parse().ok());
+    let rows = flag(args, "--rows").and_then(|value| value.parse().ok());
+    let length = flag(args, "--length").and_then(|value| value.parse().ok());
+    let width = flag(args, "--width").and_then(|value| value.parse().ok());
+    (columns, rows, length, width)
+}
+
+fn us_listen(args: &[String]) -> Result<ExitCode, String> {
+    let duration = flag(args, "--duration")
+        .and_then(|value| value.parse::<f64>().ok())
+        .unwrap_or(10.0);
+    let options = UsReceiveOptions {
+        bind_addr: flag(args, "--bind").unwrap_or_else(|| "0.0.0.0:5005".to_string()),
+        duration_s: if duration > 0.0 { Some(duration) } else { None },
+        idle_timeout_s: flag(args, "--idle")
+            .and_then(|value| value.parse::<f64>().ok())
+            .unwrap_or(2.0)
+            .max(0.2),
+        startup_timeout_s: flag(args, "--startup-timeout")
+            .and_then(|value| value.parse::<f64>().ok())
+            .unwrap_or(20.0),
+    };
+    eprintln!(
+        "listening for ultrasound shots on {} ...",
+        options.bind_addr
+    );
+    let outcome = receive_us_udp(&options).map_err(|error| error.to_string())?;
+    let (columns, rows, length, width) = load_us_grid_args(args);
+    let scan = build_us_scan(&outcome.points, columns, rows, length, width)?;
+    let config = us_config(args);
+    let reference = match flag(args, "--reference") {
+        Some(path) => UsReference::load(&PathBuf::from(&path))
+            .map_err(|error| format!("cannot load reference '{path}': {error}"))?,
+        None => {
+            let reference = us_reference_from_points(
+                flag(args, "--name").unwrap_or_else(|| "live healthy reference".to_string()),
+                flag(args, "--material").unwrap_or_else(|| "granite".to_string()),
+                &outcome.points,
+                &config,
+            )?;
+            eprintln!(
+                "no --reference supplied; built a provisional reference from this capture (assumes a healthy slab)"
+            );
+            reference
+        }
+    };
+    let analysis = analyze_scan(&scan, &reference, &config).map_err(|error| error.to_string())?;
+    let notes = vec![format!(
+        "Принято {} УЗ-пакетов за {:.2} с; отклонено {} датаграмм; достоверных точек {}/{}.",
+        outcome.shots.len(),
+        outcome.elapsed_s,
+        outcome.invalid_packets,
+        analysis.assessment.valid_points,
+        scan.total_cells()
+    )];
+    let output = flag(args, "--out")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("out/us-live"));
+    let title = flag(args, "--title")
+        .unwrap_or_else(|| "Гранит — УЗ-контроль — живое измерение".to_string());
+    let subtitle = flag(args, "--subtitle").unwrap_or_else(|| {
+        "Приём ультразвуковых измерений (сквозное прозвучивание) по UDP.".to_string()
+    });
+    let bundle = write_us_bundle(
+        &output,
+        &title,
+        &subtitle,
+        &scan,
+        &analysis,
+        None,
+        &notes,
+        Some(&reference),
+    )
+    .map_err(|error| error.to_string())?;
+    print_us_summary(&analysis);
+    println!("report: {}", bundle.report_html.display());
+    Ok(ExitCode::SUCCESS)
+}
+
+fn us_analyze(args: &[String]) -> Result<ExitCode, String> {
+    let csv_path = flag(args, "--csv").ok_or("missing --csv FILE")?;
+    let reference_path = flag(args, "--reference").ok_or("missing --reference FILE")?;
+    let points = load_us_scan_csv(&PathBuf::from(&csv_path)).map_err(|error| error.to_string())?;
+    let (columns, rows, length, width) = load_us_grid_args(args);
+    let scan = build_us_scan(&points, columns, rows, length, width)?;
+    let reference = UsReference::load(&PathBuf::from(&reference_path))
+        .map_err(|error| format!("cannot load reference '{reference_path}': {error}"))?;
+    let config = us_config(args);
+    let analysis = analyze_scan(&scan, &reference, &config).map_err(|error| error.to_string())?;
+    let output = flag(args, "--out")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("out/us-analysis"));
+    let title =
+        flag(args, "--title").unwrap_or_else(|| "Гранит — УЗ-контроль — анализ файла".to_string());
+    let subtitle = flag(args, "--subtitle").unwrap_or_else(|| format!("Офлайн-анализ {csv_path}."));
+    let notes = vec![format!("Входной файл: {csv_path}.")];
+    let bundle = write_us_bundle(
+        &output, &title, &subtitle, &scan, &analysis, None, &notes, None,
+    )
+    .map_err(|error| error.to_string())?;
+    print_us_summary(&analysis);
+    println!("report: {}", bundle.report_html.display());
+    Ok(ExitCode::SUCCESS)
+}
+
+fn us_reference(args: &[String]) -> Result<ExitCode, String> {
+    let csv_path = flag(args, "--csv").ok_or("missing --csv FILE")?;
+    let points = load_us_scan_csv(&PathBuf::from(&csv_path)).map_err(|error| error.to_string())?;
+    let config = us_config(args);
+    let name = flag(args, "--name").unwrap_or_else(|| "healthy UPV reference".to_string());
+    let material = flag(args, "--material").unwrap_or_else(|| "granite".to_string());
+    let reference = us_reference_from_points(name.clone(), material, &points, &config)?;
+    let output = flag(args, "--out")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("reference.txt"));
+    if let Some(parent) = output.parent() {
+        if !parent.as_os_str().is_empty() {
+            std::fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+        }
+    }
+    reference.save(&output).map_err(|error| error.to_string())?;
+    println!(
+        "saved UPV reference '{name}': Vp {:.0} ± {:.0} m/s, amplitude {:.3}, path {:.1} mm, {} points -> {}",
+        reference.velocity_mps,
+        reference.velocity_spread_mps,
+        reference.amplitude,
+        reference.nominal_path_mm,
+        reference.points,
+        output.display()
+    );
+    Ok(ExitCode::SUCCESS)
+}
+
+fn print_us_summary(analysis: &granite_core::ultrasound::UsScanAnalysis) {
+    let assessment = &analysis.assessment;
+    println!(
+        "UPV: mean {:.0} m/s, min {:.0} m/s, reference {:.0} m/s; amplitude drop {:+.1} dB",
+        assessment.mean_velocity_mps,
+        assessment.min_velocity_mps,
+        analysis.reference.velocity_mps,
+        -assessment.mean_amplitude_drop_db
+    );
+    println!(
+        "points: {} valid / {} missing; condition: {} (score {:.1}, confidence {:.0}%)",
+        assessment.valid_points,
+        assessment.missing_points,
+        assessment.condition.label(),
+        assessment.anomaly_score,
+        assessment.confidence * 100.0
+    );
+    for flag in &assessment.flags {
+        println!("  - {flag}");
+    }
+}
+
 fn flag(args: &[String], name: &str) -> Option<String> {
     args.iter()
         .position(|argument| argument == name)
@@ -273,6 +442,9 @@ fn usage() {
          \x20 granite-host listen [options]\n\
          \x20 granite-host analyze --wav FILE [options]\n\
          \x20 granite-host reference --wav FILE [options]\n\
+         \x20 granite-host us-listen [options]\n\
+         \x20 granite-host us-analyze --csv FILE --reference FILE [options]\n\
+         \x20 granite-host us-reference --csv FILE [options]\n\
          \x20 granite-host selftest\n\
          \n\
          LISTEN OPTIONS:\n\
@@ -295,8 +467,16 @@ fn usage() {
          \x20 --name TEXT        profile name\n\
          \x20 --length/--width/--thickness METRES, --material NAME\n\
          \n\
+         ULTRASOUND OPTIONS (us-listen / us-analyze / us-reference):\n\
+         \x20 --reference FILE   healthy UPV profile (us-listen/us-analyze)\n\
+         \x20 --delay-ns N       fixed electronics delay to subtract (default 0)\n\
+         \x20 --columns/--rows N, --length/--width MM   scan grid overrides\n\
+         \x20 --csv FILE         scan CSV (us-analyze/us-reference)\n\
+         \x20 --out DIR|FILE     output path (default out/us-live, out/us-analysis, reference.txt)\n\
+         \n\
          OUTPUT:\n\
          \x20 report.html, capture.wav, modes.csv, features.csv, events.csv,\n\
-         \x20 summary.txt and (when supplied) reference.txt."
+         \x20 summary.txt and (when supplied) reference.txt.\n\
+         \x20 Ultrasound runs write report.html, scan.csv, summary.txt and reference.txt."
     );
 }

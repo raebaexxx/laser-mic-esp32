@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ультразвуковой контроль гранитных плит — техническое предложение</title>
+<style>
+:root {
+  --ink: #17212b; --muted: #5d6b7a; --line: #d8e0e9; --bg: #eef2f6;
+  --card: #ffffff; --navy: #10243f; --blue: #1f6feb; --green: #17864b;
+  --amber: #b7791f; --red: #c0392b; --soft: #f5f8fb;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif;
+  line-height: 1.55; font-size: 15px;
+}
+.page { max-width: 1120px; margin: 0 auto; padding: 26px 22px 60px; }
+header.cover {
+  background: linear-gradient(135deg, #0d1f36 0%, #1c4b78 60%, #23608f 100%);
+  color: #fff; border-radius: 18px; padding: 40px 38px 34px;
+  box-shadow: 0 10px 30px rgba(16, 36, 63, 0.18);
+}
+header.cover .eyebrow {
+  text-transform: uppercase; letter-spacing: 0.14em; font-size: 12px; color: #9fc3e6;
+  font-weight: 700;
+}
+header.cover h1 { margin: 10px 0 10px; font-size: 34px; line-height: 1.18; letter-spacing: -0.02em; }
+header.cover .lead { color: #d3e2f2; max-width: 860px; font-size: 16px; margin: 0; }
+header.cover .meta {
+  margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+header.cover .meta div {
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 12px; padding: 10px 13px; font-size: 13px; color: #dce9f6;
+}
+header.cover .meta b { display: block; color: #fff; font-size: 12px; text-transform: uppercase;
+  letter-spacing: 0.07em; margin-bottom: 2px; }
+section.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 24px 26px; margin: 20px 0; box-shadow: 0 1px 3px rgba(16, 36, 63, 0.05);
+}
+h2 {
+  font-size: 22px; margin: 0 0 14px; letter-spacing: -0.01em;
+  border-left: 5px solid var(--blue); padding-left: 12px;
+}
+h3 { font-size: 17px; margin: 22px 0 8px; }
+h4 { font-size: 15px; margin: 16px 0 6px; }
+p { margin: 0 0 11px; }
+ul, ol { margin: 0 0 12px; padding-left: 22px; }
+li { margin: 4px 0; }
+small, .small { font-size: 13px; }
+.muted { color: var(--muted); }
+.lead { font-size: 16px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+.callout {
+  background: #f2f8ff; border: 1px solid #cfe1f6; border-left: 5px solid var(--blue);
+  border-radius: 12px; padding: 14px 16px; margin: 14px 0;
+}
+.callout.warn { background: #fff8e8; border-color: #f0dca8; border-left-color: var(--amber); }
+.callout.ok { background: #ecf8f1; border-color: #bfe6cc; border-left-color: var(--green); }
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px; color: #fff;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em; vertical-align: middle;
+}
+.badge.healthy { background: var(--green); }
+.badge.suspect { background: var(--amber); }
+.badge.defect { background: var(--red); }
+.badge.blue { background: var(--blue); }
+.badge.gray { background: #64748b; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.hi td { background: #f2f8ff; }
+.formula {
+  background: var(--soft); border: 1px solid var(--line); border-radius: 10px;
+  padding: 11px 14px; font-family: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px; margin: 10px 0; white-space: pre-wrap;
+}
+.figure {
+  background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+  margin: 12px 0 18px;
+}
+.figure svg { width: 100%; height: auto; display: block; }
+.figure figcaption { color: var(--muted); font-size: 13px; margin-top: 10px; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 14px 0; }
+figure.photo { margin: 0; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+figure.photo img { width: 100%; height: 190px; object-fit: cover; display: block; }
+figure.photo figcaption { padding: 9px 11px; font-size: 12px; color: var(--muted); line-height: 1.35; }
+figure.photo figcaption b { color: var(--ink); display: block; font-size: 13px; }
+.toc { columns: 2; column-gap: 30px; font-size: 14px; }
+.toc a { color: var(--blue); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+.toc li { break-inside: avoid; }
+code { background: #edf2f7; border-radius: 5px; padding: 1px 5px; font-size: 0.92em;
+  font-family: "DejaVu Sans Mono", ui-monospace, monospace; }
+pre { background: #0f1c2b; color: #e4eef8; border-radius: 12px; padding: 14px 16px; overflow-x: auto;
+  font-size: 13px; line-height: 1.5; }
+pre code { background: none; padding: 0; color: inherit; }
+.credits { font-size: 12.5px; color: var(--muted); }
+.credits a { color: var(--blue); }
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.tag { background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px;
+  font-size: 12.5px; color: var(--muted); }
+footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top: 26px; }
+@media print {
+  body { background: #fff; font-size: 12px; line-height: 1.45; }
+  .page { max-width: none; padding: 0; }
+  header.cover { border-radius: 0; box-shadow: none; padding: 24px; }
+  header.cover h1 { font-size: 25px; }
+  section.card { break-inside: avoid; box-shadow: none; padding: 16px 18px; margin: 12px 0; }
+  .figure, figure.photo, .callout, table { break-inside: avoid; }
+  .toc { display: none; }
+  a { color: inherit; text-decoration: none; }
+  h2 { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="cover">
+  <div class="eyebrow">Курсовой проект · неразрушающий контроль гранитных плит</div>
+  <h1>Ультразвуковой канал контроля гранитных плит</h1>
+  <p class="lead">Аналитическая записка и техническое предложение: переход от лазерного виброметра к ультразвуковому сквозному прозвучиванию (UPV) на ESP32. Физика, сравнение схем, промышленные аналоги, архитектура, аналоговый тракт, конструкция, закупка и уже реализованный программный тракт с цифровым двойником.</p>
+  <div class="meta">
+    <div><b>Тема проекта</b>«Разработка управляющей программы системы неразрушающего контроля гранитных плит»</div>
+    <div><b>Парная тема</b>«Разработка конструкции автоматизированной системы контроля качества гранитных плит»</div>
+    <div><b>Статус</b>Софт + цифровой двойник готовы (8/8 сценариев); железо — к закупке и сборке</div>
+    <div><b>Документ</b>Для показа одногруппнику и руководителю</div>
+  </div>
+</header>
+
+<section class="card">
+  <h2>Содержание</h2>
+  <ol class="toc">
+    <li><a href="#summary">Коротко для напарника</a></li>
+    <li><a href="#why">Почему УЗ вместо лазера</a></li>
+    <li><a href="#physics">Физика метода</a></li>
+    <li><a href="#schemes">Три схемы контроля</a></li>
+    <li><a href="#industry">Промышленные аналоги и открытые проекты</a></li>
+    <li><a href="#architecture">Архитектура системы</a></li>
+    <li><a href="#analog">Аналоговый тракт и схема</a></li>
+    <li><a href="#mechanics">Конструкция и крепление датчиков</a></li>
+    <li><a href="#timing">Временная диаграмма TOF</a></li>
+    <li><a href="#software">Что уже реализовано в репозитории</a></li>
+    <li><a href="#bom">Закупка компонентов</a></li>
+    <li><a href="#plan">План работ и чек-лист</a></li>
+    <li><a href="#risks">Риски и ограничения</a></li>
+    <li><a href="#sources">Источники и лицензии фото</a></li>
+  </ol>
+</section>
+
+<section class="card" id="summary">
+  <h2>1. Коротко для напарника</h2>
+  <div class="grid2">
+    <div>
+      <p class="lead">Руководитель прав: дешёвый лазерный фотодиодный датчик на шероховатом граните — рискованная затея из-за спекл-шума и фоновой засветки. Ультразвук — другой физический канал, и для камня он давно стал промышленным стандартом.</p>
+      <p><b>Что делаем:</b> измеряем время пролёта (TOF) и амплитуду ультразвукового импульса сквозь плиту на сетке точек (сквозное прозвучивание, UPV). По толщине считаем скорость продольной волны <code>Vp</code>, сравниваем с эталоном здоровой плиты и строим C-карту аномалий.</p>
+      <p><b>Почему ESP32 хватит:</b> ESP32 формирует пачку 40–54 кГц, измеряет TOF таймером 80 МГц (12,5 нс) и шлёт по Wi-Fi/UDP готовые измерения. Вся математика — на ПК, как и в исходной архитектуре проекта.</p>
+    </div>
+    <div>
+      <div class="callout ok">
+        <b>Что уже готово в репозитории</b>
+        <ul>
+          <li>протокол <code>Ultrasound</code> (kind 5, CRC32);</li>
+          <li>ядро анализа: скорость, первый приход, эталон, классификатор, C-скан;</li>
+          <li>цифровой двойник УЗ-контроля: <b>8 из 8 сценариев</b> совпадают;</li>
+          <li>HTML-отчёты с C-картой и A-сканом;</li>
+          <li>хост-команды <code>us-listen</code>, <code>us-analyze</code>, <code>us-reference</code>;</li>
+          <li>скелет УЗ-режима прошивки ESP32.</li>
+        </ul>
+      </div>
+      <div class="callout warn">
+        <b>Что нужно от конструкции (твоя часть)</b>
+        <ul>
+          <li>держатель двух датчиков с постоянным усилием прижима и гелем;</li>
+          <li>доступ к обеим сторонам плиты (рама/стол с окном);</li>
+          <li>в перспективе — сканер по сетке X–Y для автоматического C-скана;</li>
+          <li>плита-образец (здоровая + с контролируемым надпилом).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="why">
+  <h2>2. Почему ультразвук вместо лазера</h2>
+  <table>
+    <thead><tr><th>Критерий</th><th>Лазерный виброметр (исходная ветка)</th><th>Ультразвук (эта ветка)</th></tr></thead>
+    <tbody>
+      <tr><td>Что измеряется</td><td>смещение/скорость поверхности после удара молотком</td><td>время пролёта и амплитуда волны в материале</td></tr>
+      <tr><td>Чувствительность</td><td>нужны нанометры; дешёвый фотодиод на граните тонет в спекл-шуме</td><td>микросекунды TOF; 12,5 нс на ESP32 → ≈0,3% по скорости</td></tr>
+      <tr><td>Информация о дефекте</td><td>сдвиг мод, рост затухания</td><td>снижение скорости, акустическая тень, локальные аномалии на C-карте</td></tr>
+      <tr><td>Главные помехи</td><td>спекл, фоновая засветка, вибрация штатива</td><td>акустический контакт (гель и прижим), наводки пульсера</td></tr>
+      <tr><td>Аппаратура</td><td>лазер + оптика + TIA + PSD/фотодиод</td><td>2 пьезодатчика + драйвер + ОУ + компаратор</td></tr>
+      <tr><td>Промышленная практика</td><td>дорогие доплеровские виброметры</td><td>Pundit, MIRA, толщиномеры; стандарты EN 14579 и ASTM C597</td></tr>
+    </tbody>
+  </table>
+  <p>Лазерная виброметрия сама по себе видит нанометры — вопрос в цене прибора. Но для учебного бюджета УЗ даёт намного более устойчивый сигнал и опирается на готовые методики контроля камня и бетона.</p>
+
+  <h3>Фотографии компонентов и материалов</h3>
+  <div class="photo-grid">
+    <figure class="photo">
+      <img src="report/img/granite_slab.jpg" alt="Гранитная плита крупным планом">
+      <figcaption><b>Гранитная плита</b>Объект контроля: неоднородный, шероховатый, диффузно отражающий. Фото: Tomwsulcer, CC0.</figcaption>
+    </figure>
+    <figure class="photo">
+      <img src="report/img/transducer40khz.jpg" alt="Ультразвуковой датчик 40 кГц">
+      <figcaption><b>УЗ-датчик 40 кГц (пара TX/RX)</b>Самый дешёвый способ проверить тракт. Фото: DMGualtieri, CC BY-SA 4.0.</figcaption>
+    </figure>
+    <figure class="photo">
+      <img src="report/img/esp32_dev_board.jpg" alt="Плата ESP32 DevKit">
+      <figcaption><b>ESP32 DevKit</b>Генерация пачки, таймер 80 МГц, Wi-Fi/UDP. Фото: Edwiyanto, CC BY-SA 4.0.</figcaption>
+    </figure>
+    <figure class="photo">
+      <img src="report/img/ultrasound_gel.jpg" alt="Ультразвуковой гель">
+      <figcaption><b>Ультразвуковой гель</b>Контактная смазка: без неё волна не войдёт в плиту. Фото: Whispyhistory, CC BY-SA 4.0.</figcaption>
+    </figure>
+    <figure class="photo">
+      <img src="report/img/piezo_transducer.jpg" alt="Пьезоэлектрический преобразователь">
+      <figcaption><b>Пьезоэлектрический преобразователь</b>Обратимый: один и тот же элемент излучает и принимает. Фото: Jstapko, CC BY-SA 3.0.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="card" id="physics">
+  <h2>3. Физика метода</h2>
+  <div class="grid2">
+    <div>
+      <h3>Скорость продольной волны</h3>
+      <div class="formula">Vp = sqrt( (λ + 2μ) / ρ )
+   = sqrt( E·(1−ν) / (ρ·(1+ν)·(1−2ν)) )
+
+E_d = ρ·Vp²·(1+ν)(1−2ν)/(1−ν)  — динамический модуль</div>
+      <p>Для гранита типично <code>Vp ≈ 4500–6000 м/с</code>, <code>ρ ≈ 2700 кг/м³</code>, <code>E ≈ 50 ГПа</code>, <code>ν ≈ 0.25</code>. В цифровом двойнике модель материала репозитория даёт <code>Vp ≈ 4714 м/с</code> и <code>E_d ≈ 50 ГПа</code>.</p>
+      <h3>Числа для плиты</h3>
+      <table>
+        <thead><tr><th>Путь</th><th>Время</th></tr></thead>
+        <tbody>
+          <tr class="hi"><td>Сквозь плиту 20 мм</td><td><b>4,24 мкс</b></td></tr>
+          <tr><td>Вдоль плиты 300 мм</td><td>63,6 мкс</td></tr>
+          <tr><td>Эхо от нижней грани</td><td>8,49 мкс</td></tr>
+          <tr><td>Цена тика таймера 80 МГц</td><td>12,5 нс ≈ 0,3% от 4,24 мкс</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Что делают дефекты</h3>
+      <table>
+        <thead><tr><th>Дефект</th><th>Скорость</th><th>Амплитуда</th><th>Вердикт</th></tr></thead>
+        <tbody>
+          <tr><td>Трещина через толщину</td><td>↓ 10–20%</td><td>↓ 8–15 дБ</td><td><span class="badge defect">DEFECT</span></td></tr>
+          <tr><td>Пустота / включение</td><td>↓ 8–15%</td><td>↓ 8–12 дБ</td><td><span class="badge defect">DEFECT</span></td></tr>
+          <tr><td>Расслоение</td><td>↓ 3–5%</td><td>↓ 25–35 дБ</td><td><span class="badge defect">DEFECT</span></td></tr>
+          <tr><td>Толще номинала</td><td>кажущееся ↓ 9%</td><td>слегка ↓</td><td><span class="badge suspect">SUSPECT</span></td></tr>
+          <tr><td>Потеря контакта</td><td>норма</td><td>↓ сильно</td><td><span class="badge suspect">SUSPECT</span></td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">Метод относительный: сравниваем с эталоном той же геометрии, материала и схемы прижима. Сдвиг всех частот/скоростей может быть не дефектом, а другой толщиной или сортом камня.</p>
+      <h3>Стандарты</h3>
+      <div class="tag-row">
+        <span class="tag">EN 14579 — природный камень, скорость звука</span>
+        <span class="tag">ASTM C597 / EN 12504-4 — UPV бетона</span>
+        <span class="tag">EN 1330-4 · ISO 5577 — терминология</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="schemes">
+  <h2>4. Три схемы контроля</h2>
+  <figure class="figure">
+    <svg viewBox="0 0 1020 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Сравнение трёх схем ультразвукового контроля">
+      <defs>
+        <pattern id="granitePat" width="10" height="10" patternUnits="userSpaceOnUse">
+          <rect width="10" height="10" fill="#c9ced6"/>
+          <circle cx="2" cy="3" r="1" fill="#8b93a0"/>
+          <circle cx="7" cy="7" r="1.2" fill="#6f7784"/>
+          <circle cx="6" cy="1.5" r="0.8" fill="#a3aab5"/>
+        </pattern>
+        <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1f6feb"/>
+        </marker>
+        <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/>
+        </marker>
+        <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#17864b"/>
+        </marker>
+      </defs>
+      <!-- Panel A -->
+      <rect x="10" y="10" width="320" height="320" rx="14" fill="#f7fbff" stroke="#cfe1f6"/>
+      <text x="26" y="36" font-size="15" font-weight="700" fill="#10243f">A. Сквозное прозвучивание</text>
+      <rect x="40" y="52" width="128" height="22" rx="6" fill="#17864b"/>
+      <text x="104" y="67" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">ВЫБРАНО</text>
+      <rect x="55" y="140" width="230" height="52" rx="4" fill="url(#granitePat)" stroke="#6f7784"/>
+      <text x="170" y="171" font-size="11" fill="#2b3440" text-anchor="middle">гранит, путь L = 20 мм</text>
+      <!-- TX top -->
+      <rect x="132" y="96" width="76" height="24" rx="5" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="170" y="112" font-size="11" text-anchor="middle" fill="#17212b">TX 54 кГц</text>
+      <rect x="138" y="120" width="64" height="8" rx="3" fill="#6cb6ff"/>
+      <text x="215" y="112" font-size="10" fill="#5d6b7a">гель</text>
+      <line x1="170" y1="128" x2="170" y2="160" stroke="#1f6feb" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+      <!-- RX bottom -->
+      <rect x="132" y="212" width="76" height="24" rx="5" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="170" y="228" font-size="11" text-anchor="middle" fill="#17212b">RX 54 кГц</text>
+      <rect x="138" y="204" width="64" height="8" rx="3" fill="#6cb6ff"/>
+      <line x1="170" y1="192" x2="170" y2="212" stroke="#17864b" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+      <line x1="235" y1="140" x2="235" y2="192" stroke="#17212b" stroke-width="1.2"/>
+      <text x="242" y="170" font-size="10" fill="#17212b">L</text>
+      <text x="26" y="268" font-size="12" fill="#2b3440">• Доступ с двух сторон плиты</text>
+      <text x="26" y="286" font-size="12" fill="#2b3440">• Просто, дёшево, повторяет Pundit</text>
+      <text x="26" y="304" font-size="12" fill="#2b3440">• Сетка точек → C-скан</text>
+      <!-- Panel B -->
+      <rect x="350" y="10" width="320" height="320" rx="14" fill="#fbfbfd" stroke="#d8e0e9"/>
+      <text x="366" y="36" font-size="15" font-weight="700" fill="#10243f">B. «Ручка» (pitch-catch)</text>
+      <rect x="382" y="72" width="76" height="24" rx="5" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="420" y="88" font-size="11" text-anchor="middle" fill="#17212b">TX</text>
+      <rect x="552" y="72" width="76" height="24" rx="5" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="590" y="88" font-size="11" text-anchor="middle" fill="#17212b">RX</text>
+      <rect x="392" y="96" width="56" height="8" rx="3" fill="#6cb6ff"/>
+      <rect x="562" y="96" width="56" height="8" rx="3" fill="#6cb6ff"/>
+      <rect x="384" y="104" width="252" height="112" rx="4" fill="url(#granitePat)" stroke="#6f7784"/>
+      <line x1="420" y1="104" x2="590" y2="104" stroke="#1f6feb" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrBlue)"/>
+      <text x="505" y="95" font-size="10" fill="#1f6feb" text-anchor="middle">поверхностная/головная волна</text>
+      <path d="M560 132 l6 22 l-10 8 l8 28" stroke="#c0392b" stroke-width="2.5" fill="none"/>
+      <text x="575" y="160" font-size="10" fill="#c0392b">трещина</text>
+      <text x="366" y="252" font-size="12" fill="#2b3440">• Оба датчика на одной стороне</text>
+      <text x="366" y="270" font-size="12" fill="#2b3440">• Не нужен доступ снизу</text>
+      <text x="366" y="288" font-size="12" fill="#2b3440">• Видит в основном приповерхностный слой</text>
+      <text x="366" y="306" font-size="12" fill="#5d6b7a">→ хорошее дополнение 2-й очереди</text>
+      <!-- Panel C -->
+      <rect x="690" y="10" width="320" height="320" rx="14" fill="#fffafa" stroke="#f0d5d1"/>
+      <text x="706" y="36" font-size="15" font-weight="700" fill="#10243f">C. Эхо (pulse-echo)</text>
+      <rect x="766" y="68" width="130" height="26" rx="6" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="831" y="85" font-size="11" text-anchor="middle" fill="#17212b">двухэлементный датчик</text>
+      <rect x="778" y="94" width="106" height="8" rx="3" fill="#6cb6ff"/>
+      <rect x="746" y="102" width="222" height="110" rx="4" fill="url(#granitePat)" stroke="#6f7784"/>
+      <line x1="800" y1="102" x2="800" y2="192" stroke="#1f6feb" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+      <line x1="870" y1="102" x2="870" y2="192" stroke="#1f6feb" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+      <line x1="792" y1="192" x2="792" y2="112" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrRed)"/>
+      <text x="705" y="172" font-size="10" fill="#5d6b7a">эхо от</text>
+      <text x="705" y="185" font-size="10" fill="#5d6b7a">нижней</text>
+      <text x="705" y="198" font-size="10" fill="#5d6b7a">грани</text>
+      <ellipse cx="900" cy="166" rx="26" ry="14" fill="#c0392b" opacity="0.75"/>
+      <text x="900" y="170" font-size="10" fill="#fff" text-anchor="middle">дефект</text>
+      <text x="706" y="252" font-size="12" fill="#2b3440">• Похоже на «УЗИ», одна сторона доступа</text>
+      <text x="706" y="270" font-size="12" fill="#c0392b">• Эхо на 20 мм приходит за ~8,5 мкс,</text>
+      <text x="706" y="288" font-size="12" fill="#c0392b">  а датчик «звенит» 100–400 мкс → мёртвая зона</text>
+      <text x="706" y="306" font-size="12" fill="#5d6b7a">→ апгрейд с TDC1000/7200, 3-я очередь</text>
+    </svg>
+    <figcaption>Рис. 1. Три возможные схемы. Для курсового проекта основной выбираем схему A (сквозное прозвучивание): она простая, дешёвая и соответствует промышленной практике EN 14579 / ASTM C597.</figcaption>
+  </figure>
+</section>
+
+<section class="card" id="industry">
+  <h2>5. Промышленные аналоги и открытые проекты</h2>
+  <table>
+    <thead><tr><th>Класс</th><th>Примеры</th><th>Принцип</th><th>Цена</th></tr></thead>
+    <tbody>
+      <tr><td>UPV-тестеры</td><td>Screening Eagle/Proceq <b>Pundit Lab</b>, Pundit 250 Array; James Instruments V-Meter; CNS Farnell</td><td>54 кГц, высоковольтный импульс, ASTM C597</td><td>$2–8 тыс.</td></tr>
+      <tr><td>Односторонние для плит</td><td>Germann <b>A1040 MIRA</b>, Proceq <b>PD8050</b></td><td>массивы сдвиговых волн, сухой точечный контакт, SAFT</td><td>$15–40 тыс.</td></tr>
+      <tr><td>Толщиномеры</td><td>Evident/Olympus 45MG, 38DL; Dakota; китайские аналоги</td><td>2,25–5 МГц, двухэлементный датчик, pulse-echo</td><td>$100–400</td></tr>
+      <tr><td>Камень</td><td>EN 14579; UPV для прочности, трещин, выветривания</td><td>скорость звука ↔ качество камня</td><td>—</td></tr>
+    </tbody>
+  </table>
+  <p>Наш путь — «Pundit за 2–3 тысячи рублей»: те же принципы на дешёвых компонентах, ESP32 и анализе на ПК.  У напарника появляется красивая конструкторская задача: прижимной держатель датчиков и, в перспективе, сканер по сетке для автоматического C-скана.</p>
+  <h3>Что можно изучить и повторить</h3>
+  <ul>
+    <li><a href="https://github.com/Structural-IoT/Open-Source-Ultrasonic-Flaw-Detector-with-Touchscreen">Structural-IoT / Open-Source-Ultrasonic-Flaw-Detector-with-Touchscreen</a> — открытый УЗ-дефектоскоп для энтузиастов (продаётся за $799, исходники открыты).</li>
+    <li><a href="https://github.com/leacog/PLL-ultrasonic-driver">leacog / PLL-ultrasonic-driver</a> — недорогой драйвер пьезодатчиков (KiCad + Arduino).</li>
+    <li><a href="https://github.com/Yveaux/TDC1000">Yveaux/TDC1000</a> и <a href="https://github.com/Yveaux/TDC7200">Yveaux/TDC7200</a> — Arduino-библиотеки для TI TDC1000 (УЗ-фронтенд) и TDC7200 (измеритель времени пролёта, 55 пс).</li>
+    <li><a href="https://github.com/bayesiandog/tdc1000_tdc7200">bayesiandog / tdc1000_tdc7200</a> — драйвер на C.</li>
+    <li>TI TDC1000-TDC7200EVM (~$99) — готовая плата для быстрой проверки метода.</li>
+    <li><a href="https://hackaday.com/2021/07/06/open-source-ultrasonic-anemometer/">Hackaday: Open Source Ultrasonic Anemometer</a> — пример микросекундного тайминга на ESP32.</li>
+  </ul>
+</section>
+
+<section class="card" id="architecture">
+  <h2>6. Архитектура системы</h2>
+  <figure class="figure">
+    <svg viewBox="0 0 1020 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Структурная схема системы">
+      <defs>
+        <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1f6feb"/>
+        </marker>
+        <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#17864b"/>
+        </marker>
+        <marker id="aD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+        </marker>
+        <pattern id="gp2" width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" fill="#c9ced6"/>
+          <circle cx="2" cy="2" r="0.9" fill="#7c8491"/>
+          <circle cx="6" cy="6" r="1" fill="#6f7784"/>
+        </pattern>
+      </defs>
+      <rect x="14" y="14" width="430" height="562" rx="16" fill="#f4f9ff" stroke="#b9d4f0"/>
+      <text x="34" y="44" font-size="16" font-weight="700" fill="#10243f">ESP32 (только съём и передача)</text>
+
+      <rect x="34" y="64" width="160" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="114" y="86" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">GPTimer 80 МГц</text>
+      <text x="114" y="104" font-size="11" text-anchor="middle" fill="#5d6b7a">12,5 нс / тик</text>
+
+      <rect x="34" y="152" width="160" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="114" y="174" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">GPIO25: пачка</text>
+      <text x="114" y="192" font-size="11" text-anchor="middle" fill="#5d6b7a">3 периода 54 кГц</text>
+
+      <rect x="34" y="250" width="160" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="114" y="272" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">GPIO34: capture</text>
+      <text x="114" y="290" font-size="11" text-anchor="middle" fill="#5d6b7a">фронт компаратора</text>
+
+      <rect x="34" y="348" width="160" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="114" y="370" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">GPIO35 (ADC)</text>
+      <text x="114" y="388" font-size="11" text-anchor="middle" fill="#5d6b7a">пик-детектор: амплитуда</text>
+
+      <rect x="34" y="456" width="160" height="88" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="114" y="478" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">Wi-Fi / UDP</text>
+      <text x="114" y="496" font-size="11" text-anchor="middle" fill="#5d6b7a">пакет Ultrasound (kind 5)</text>
+      <text x="114" y="514" font-size="11" text-anchor="middle" fill="#5d6b7a">TOF, амплитуда, x/y,</text>
+      <text x="114" y="530" font-size="11" text-anchor="middle" fill="#5d6b7a">путь, CRC32</text>
+
+      <!-- Analog blocks -->
+      <rect x="250" y="152" width="150" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="325" y="174" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">TC4427</text>
+      <text x="325" y="192" font-size="11" text-anchor="middle" fill="#5d6b7a">драйвер 12 В</text>
+
+      <rect x="250" y="250" width="150" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="325" y="272" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">LM311</text>
+      <text x="325" y="290" font-size="11" text-anchor="middle" fill="#5d6b7a">компаратор порога</text>
+
+      <rect x="250" y="348" width="150" height="58" rx="10" fill="#fff" stroke="#5d6b7a"/>
+      <text x="325" y="370" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">пик-детектор</text>
+      <text x="325" y="388" font-size="11" text-anchor="middle" fill="#5d6b7a">BAT85 + RC</text>
+
+      <!-- TX/RX & slab -->
+      <rect x="540" y="120" width="150" height="34" rx="8" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="615" y="142" font-size="12" text-anchor="middle" fill="#17212b">TX-датчик 54 кГц</text>
+      <rect x="540" y="210" width="320" height="56" rx="5" fill="url(#gp2)" stroke="#6f7784"/>
+      <text x="700" y="236" font-size="12" text-anchor="middle" fill="#17212b">гранитная плита, путь L</text>
+      <text x="700" y="253" font-size="11" text-anchor="middle" fill="#4a5563">Vp = L / (t1 − t0 − delay)</text>
+      <rect x="540" y="324" width="150" height="34" rx="8" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="615" y="346" font-size="12" text-anchor="middle" fill="#17212b">RX-датчик 54 кГц</text>
+      <rect x="540" y="384" width="150" height="40" rx="8" fill="#fff" stroke="#5d6b7a"/>
+      <text x="615" y="400" font-size="11" text-anchor="middle" fill="#17212b" font-weight="600">защита + NE5532 ×2</text>
+      <text x="615" y="415" font-size="11" text-anchor="middle" fill="#5d6b7a">≈ 66 дБ</text>
+
+      <!-- lines -->
+      <path d="M194 181 H250" stroke="#1f6feb" stroke-width="2" marker-end="url(#aB)"/>
+      <path d="M400 181 H500 V137 H540" stroke="#1f6feb" stroke-width="2" marker-end="url(#aB)"/>
+      <line x1="615" y1="154" x2="615" y2="210" stroke="#1f6feb" stroke-width="2.5" marker-end="url(#aB)"/>
+      <line x1="615" y1="266" x2="615" y2="324" stroke="#1f6feb" stroke-width="2.5" marker-end="url(#aB)"/>
+      <line x1="615" y1="358" x2="615" y2="384" stroke="#17864b" stroke-width="2" marker-end="url(#aG)"/>
+      <path d="M540 404 H430 V279 H400" stroke="#17864b" stroke-width="2" marker-end="url(#aG)"/>
+      <path d="M540 412 H445 V377 H400" stroke="#17864b" stroke-width="2" marker-end="url(#aG)"/>
+      <path d="M250 279 H200" stroke="#64748b" stroke-width="2" marker-end="url(#aD)"/>
+      <path d="M250 377 H200" stroke="#64748b" stroke-width="2" marker-end="url(#aD)"/>
+      <path d="M114 122 V152" stroke="#64748b" stroke-width="2"/>
+      <path d="M194 279 H214 V92 H194" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#aD)"/>
+      <text x="222" y="88" font-size="10" fill="#64748b">t1 − t0</text>
+      <path d="M194 488 H470 V506 H250 V494 H200" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 4"/>
+      <path d="M430 180 V130" stroke="#64748b" stroke-width="1.6"/>
+      <path d="M114 498 H40" stroke="#64748b" stroke-width="2"/>
+      <text x="46" y="492" font-size="10" fill="#64748b">UDP</text>
+
+      <!-- PC box -->
+      <rect x="566" y="14" width="440" height="96" rx="14" fill="#f1fbf4" stroke="#bfe6cc"/>
+      <text x="588" y="42" font-size="16" font-weight="700" fill="#10243f">ПК (вся математика)</text>
+      <text x="588" y="64" font-size="12" fill="#2b3440">1. Приём UDP, CRC32, дедупликация</text>
+      <text x="588" y="82" font-size="12" fill="#2b3440">2. UsScan: сетка точек, TOF → Vp, амплитуда</text>
+      <text x="588" y="100" font-size="12" fill="#2b3440">3. Эталон → классификатор → C-карта → HTML/CSV</text>
+      <path d="M114 544 V556 H526 V98 H566" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#aD)"/>
+
+      <!-- slab bottom right note -->
+      <rect x="820" y="370" width="186" height="152" rx="12" fill="#fff" stroke="#d8e0e9"/>
+      <text x="836" y="396" font-size="12" font-weight="700" fill="#10243f">Почему ESP32 достаточно</text>
+      <text x="836" y="418" font-size="11" fill="#2b3440">• пачка 54 кГц — программно</text>
+      <text x="836" y="436" font-size="11" fill="#2b3440">• TOF 4–500 мкс — таймер 80 МГц</text>
+      <text x="836" y="454" font-size="11" fill="#2b3440">• 16 усреднений в медиану</text>
+      <text x="836" y="472" font-size="11" fill="#2b3440">• 100 байт/точка → Wi-Fi ерунда</text>
+      <text x="836" y="490" font-size="11" fill="#2b3440">• DSP и отчёты — на ПК</text>
+      <text x="836" y="510" font-size="10" fill="#5d6b7a">Никакой тяжёлой математики на MCU</text>
+    </svg>
+    <figcaption>Рис. 2. Структурная схема. УЗ-канал повторяет принцип исходного проекта: ESP32 только снимает и стримит, ПК анализирует и строит отчёт. Точки на схеме соответствуют уже реализованному протоколу и коду.</figcaption>
+  </figure>
+</section>
+
+<section class="card" id="analog">
+  <h2>7. Аналоговый тракт и схема</h2>
+  <p>Ниже — принципиальная схема для макета на 54 кГц (для первых 40 кГц датчиков номиналы те же).  Это не сертифицированный промышленный пульсер, а честный учебный тракт: драйвер → TX → плита → RX → защита → два каскада NE5532 → компаратор и пик-детектор.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 1020 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Принципиальная схема аналогового тракта">
+      <defs>
+        <marker id="dot" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6">
+          <circle cx="3" cy="3" r="2.5" fill="#17212b"/>
+        </marker>
+      </defs>
+      <!-- grid backdrop -->
+      <rect x="0" y="0" width="1020" height="620" fill="#fff"/>
+      <text x="24" y="30" font-size="16" font-weight="700" fill="#10243f">Аналоговый тракт: пульсер, приёмник, детекторы</text>
+
+      <!-- TX side -->
+      <rect x="24" y="58" width="120" height="52" rx="8" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="84" y="80" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">ESP32</text>
+      <text x="84" y="96" font-size="11" text-anchor="middle" fill="#5d6b7a">GPIO25</text>
+      <line x1="144" y1="84" x2="200" y2="84" stroke="#17212b" stroke-width="2"/>
+      <text x="172" y="76" font-size="10" fill="#17212b" text-anchor="middle">3,3 В</text>
+      <rect x="200" y="54" width="100" height="60" rx="6" fill="#fff" stroke="#5d6b7a"/>
+      <text x="250" y="78" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">TC4427</text>
+      <text x="250" y="95" font-size="10" text-anchor="middle" fill="#5d6b7a">VDD = 12 В</text>
+      <line x1="300" y1="84" x2="336" y2="84" stroke="#17212b" stroke-width="2"/>
+      <rect x="336" y="76" width="44" height="16" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="358" y="68" font-size="10" text-anchor="middle" fill="#17212b">100 Ω</text>
+      <line x1="380" y1="84" x2="420" y2="84" stroke="#17212b" stroke-width="2"/>
+      <!-- TX piezo -->
+      <rect x="420" y="66" width="52" height="36" rx="6" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="446" y="88" font-size="10" text-anchor="middle" fill="#17212b">TX</text>
+      <text x="446" y="60" font-size="10" text-anchor="middle" fill="#5d6b7a">54 кГц</text>
+
+      <!-- Slab -->
+      <rect x="520" y="96" width="150" height="44" rx="4" fill="#c9ced6" stroke="#6f7784"/>
+      <text x="595" y="114" font-size="11" text-anchor="middle" fill="#17212b">плита, L = 20 мм</text>
+      <text x="595" y="129" font-size="10" text-anchor="middle" fill="#4a5563">гель с двух сторон</text>
+      <line x1="595" y1="84" x2="595" y2="96" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="595" y1="140" x2="595" y2="170" stroke="#1f6feb" stroke-width="2"/>
+      <text x="604" y="160" font-size="10" fill="#1f6feb">волна Vp ≈ 4,7 км/с</text>
+      <text x="416" y="122" font-size="10" fill="#5d6b7a">гель</text>
+      <rect x="414" y="111" width="24" height="7" rx="2" fill="#6cb6ff"/>
+
+      <!-- RX side -->
+      <rect x="520" y="184" width="52" height="36" rx="6" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="546" y="206" font-size="10" text-anchor="middle" fill="#17212b">RX</text>
+      <rect x="576" y="199" width="24" height="7" rx="2" fill="#6cb6ff"/>
+      <line x1="572" y1="202" x2="590" y2="202" stroke="#17212b" stroke-width="2"/>
+      <!-- AC coupling C1 -->
+      <line x1="590" y1="202" x2="624" y2="202" stroke="#17212b" stroke-width="2"/>
+      <line x1="624" y1="190" x2="624" y2="214" stroke="#17212b" stroke-width="2.5"/>
+      <line x1="632" y1="190" x2="632" y2="214" stroke="#17212b" stroke-width="2.5"/>
+      <text x="628" y="182" font-size="10" text-anchor="middle" fill="#17212b">C1 100 нФ</text>
+      <line x1="632" y1="202" x2="672" y2="202" stroke="#17212b" stroke-width="2"/>
+      <!-- series R2 -->
+      <rect x="672" y="194" width="42" height="16" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="693" y="186" font-size="10" text-anchor="middle" fill="#17212b">R2 1 кΩ</text>
+      <line x1="714" y1="202" x2="756" y2="202" stroke="#17212b" stroke-width="2"/>
+      <!-- clamp diodes BAV99 -->
+      <line x1="756" y1="202" x2="756" y2="164" stroke="#17212b" stroke-width="2"/>
+      <path d="M746 176 L766 176 L756 162 Z" fill="none" stroke="#17212b" stroke-width="1.5"/>
+      <line x1="746" y1="162" x2="766" y2="162" stroke="#17212b" stroke-width="1.5"/>
+      <text x="774" y="174" font-size="10" fill="#17212b">BAV99 к 3V3</text>
+      <line x1="756" y1="202" x2="756" y2="240" stroke="#17212b" stroke-width="2"/>
+      <path d="M746 228 L766 228 L756 242 Z" fill="none" stroke="#17212b" stroke-width="1.5"/>
+      <line x1="746" y1="242" x2="766" y2="242" stroke="#17212b" stroke-width="1.5"/>
+      <text x="774" y="246" font-size="10" fill="#17212b">BAV99 к GND</text>
+      <circle cx="756" cy="202" r="3.5" fill="#17212b"/>
+
+      <!-- Stage 1 opamp -->
+      <line x1="756" y1="202" x2="820" y2="202" stroke="#17212b" stroke-width="2"/>
+      <path d="M820 164 L900 202 L820 240 Z" fill="#fff" stroke="#17212b" stroke-width="2"/>
+      <text x="842" y="197" font-size="11" fill="#17212b">+</text>
+      <text x="836" y="228" font-size="11" fill="#17212b">−</text>
+      <text x="852" y="266" font-size="11" text-anchor="middle" fill="#17212b" font-weight="600">U1A NE5532 (×100)</text>
+      <!-- feedback Rf1 -->
+      <path d="M900 202 H952 V150 H876 V168" stroke="#17212b" stroke-width="1.6" fill="none"/>
+      <rect x="902" y="142" width="44" height="16" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="924" y="134" font-size="10" text-anchor="middle" fill="#17212b">Rf1 100 кΩ</text>
+      <line x1="874" y1="168" x2="874" y2="202" stroke="#17212b" stroke-width="1.6"/>
+      <circle cx="874" cy="202" r="3" fill="#17212b"/>
+      <!-- Rg1 to bias -->
+      <line x1="874" y1="202" x2="874" y2="288" stroke="#17212b" stroke-width="1.6"/>
+      <rect x="842" y="288" width="42" height="16" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="834" y="281" font-size="10" fill="#17212b">Rg1 1 кΩ</text>
+      <line x1="842" y1="296" x2="820" y2="296" stroke="#17212b" stroke-width="1.6"/>
+      <text x="816" y="312" font-size="10" text-anchor="middle" fill="#17864b">BIAS 6 В</text>
+      <!-- bias source note -->
+      <rect x="742" y="276" width="74" height="34" rx="6" fill="#ecf8f1" stroke="#bfe6cc"/>
+      <text x="779" y="290" font-size="9.5" text-anchor="middle" fill="#146c43">делитель 10к/10к</text>
+      <text x="779" y="303" font-size="9.5" text-anchor="middle" fill="#146c43">+ 10 мкФ</text>
+      <line x1="779" y1="276" x2="779" y2="264" stroke="#17864b" stroke-width="1.4"/>
+      <line x1="779" y1="264" x2="820" y2="264" stroke="#17864b" stroke-width="1.4"/>
+      <line x1="820" y1="264" x2="820" y2="296" stroke="#17864b" stroke-width="1.4"/>
+
+      <!-- coupling to stage 2 -->
+      <line x1="900" y1="202" x2="932" y2="202" stroke="#17212b" stroke-width="2"/>
+      <line x1="932" y1="190" x2="932" y2="214" stroke="#17212b" stroke-width="2.5"/>
+      <line x1="940" y1="190" x2="940" y2="214" stroke="#17212b" stroke-width="2.5"/>
+      <text x="936" y="234" font-size="9.5" text-anchor="middle" fill="#17212b">C2 100 нФ</text>
+
+      <!-- Stage 2 opamp -->
+      <line x1="940" y1="202" x2="968" y2="202" stroke="#17212b" stroke-width="2"/>
+      <path d="M968 174 L1010 202 L968 230 Z" fill="#fff" stroke="#17212b" stroke-width="2" transform="translate(-8,44)"/>
+      <text x="972" y="251" font-size="11" fill="#17212b">+</text>
+      <text x="966" y="272" font-size="11" fill="#17212b">−</text>
+      <text x="955" y="300" font-size="10.5" text-anchor="middle" fill="#17212b" font-weight="600">U1B NE5532 (×20)</text>
+      <text x="955" y="314" font-size="9.5" text-anchor="middle" fill="#5d6b7a">gain = 1 + Rf2/Rg2</text>
+      <!-- feedback Rf2 to inverting input -->
+      <path d="M992 246 H1002 V328 H930 V262" stroke="#17212b" stroke-width="1.5" fill="none"/>
+      <rect x="918" y="320" width="44" height="16" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="940" y="347" font-size="10" text-anchor="middle" fill="#17212b">Rf2 20 кΩ</text>
+      <line x1="930" y1="262" x2="930" y2="300" stroke="#17212b" stroke-width="1.5"/>
+      <rect x="906" y="282" width="42" height="14" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="895" y="293" font-size="10" text-anchor="end" fill="#17212b">Rg2 1 кΩ к BIAS</text>
+      <circle cx="930" cy="258" r="3" fill="#17212b"/>
+      <line x1="930" y1="256" x2="930" y2="246" stroke="#17212b" stroke-width="1.6"/>
+
+      <!-- Output bus -->
+      <line x1="992" y1="246" x2="992" y2="372" stroke="#17212b" stroke-width="2"/>
+      <text x="1000" y="316" font-size="10" fill="#17212b" transform="rotate(90 1000 316)">выход усилителя ≈ 0…3 В</text>
+      <line x1="40" y1="372" x2="992" y2="372" stroke="#17212b" stroke-width="2"/>
+      <text x="44" y="364" font-size="10" fill="#5d6b7a">RC-фильтр 1 кΩ + 1 нФ (≈160 кГц) на выходе каскада (на схеме не показан отдельно)</text>
+
+      <!-- Comparator branch -->
+      <circle cx="250" cy="372" r="3.5" fill="#17212b"/>
+      <line x1="250" y1="372" x2="250" y2="404" stroke="#17212b" stroke-width="2"/>
+      <path d="M250 404 L330 404 L330 466 L250 466 Z" fill="#fff" stroke="#17212b" stroke-width="2"/>
+      <text x="290" y="432" font-size="12" text-anchor="middle" fill="#17212b" font-weight="600">LM311</text>
+      <text x="290" y="448" font-size="10" text-anchor="middle" fill="#5d6b7a">компаратор</text>
+      <!-- threshold pot -->
+      <line x1="250" y1="430" x2="190" y2="430" stroke="#17212b" stroke-width="1.6"/>
+      <rect x="110" y="420" width="80" height="20" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="150" y="412" font-size="10" text-anchor="middle" fill="#17212b">порог: 10 кΩ</text>
+      <line x1="110" y1="430" x2="82" y2="430" stroke="#17212b" stroke-width="1.6"/>
+      <text x="78" y="434" font-size="10" text-anchor="end" fill="#17212b">3V3/GND</text>
+      <!-- comparator output pullup + GPIO34 -->
+      <line x1="330" y1="430" x2="410" y2="430" stroke="#17212b" stroke-width="2"/>
+      <line x1="410" y1="430" x2="410" y2="396" stroke="#17212b" stroke-width="1.6"/>
+      <rect x="395" y="380" width="30" height="16" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="410" y="372" font-size="10" text-anchor="middle" fill="#17212b">4,7 кΩ</text>
+      <line x1="410" y1="380" x2="410" y2="356" stroke="#17212b" stroke-width="1.6"/>
+      <text x="410" y="350" font-size="10" text-anchor="middle" fill="#17212b">3V3</text>
+      <circle cx="410" cy="430" r="3.5" fill="#17212b"/>
+      <line x1="410" y1="430" x2="500" y2="430" stroke="#17212b" stroke-width="2"/>
+      <rect x="500" y="412" width="120" height="36" rx="8" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="560" y="428" font-size="11" text-anchor="middle" fill="#17212b" font-weight="600">GPIO34</text>
+      <text x="560" y="442" font-size="10" text-anchor="middle" fill="#5d6b7a">захват TOF</text>
+
+      <!-- Peak detector branch -->
+      <circle cx="700" cy="372" r="3.5" fill="#17212b"/>
+      <line x1="700" y1="372" x2="700" y2="410" stroke="#17212b" stroke-width="2"/>
+      <!-- diode BAT85 -->
+      <path d="M700 410 L700 422 M690 422 L710 422 L700 438 Z M690 438 L710 438" stroke="#17212b" stroke-width="1.6" fill="#fff"/>
+      <text x="720" y="432" font-size="10" fill="#17212b">D2 BAT85</text>
+      <line x1="700" y1="438" x2="700" y2="468" stroke="#17212b" stroke-width="2"/>
+      <circle cx="700" cy="468" r="3.5" fill="#17212b"/>
+      <!-- C5 and R7 to ground -->
+      <line x1="700" y1="468" x2="700" y2="500" stroke="#17212b" stroke-width="2"/>
+      <line x1="680" y1="500" x2="720" y2="500" stroke="#17212b" stroke-width="2.5"/>
+      <line x1="680" y1="508" x2="720" y2="508" stroke="#17212b" stroke-width="2.5"/>
+      <text x="736" y="510" font-size="10" fill="#17212b">C5 10 нФ</text>
+      <line x1="700" y1="508" x2="700" y2="548" stroke="#17212b" stroke-width="2"/>
+      <line x1="686" y1="548" x2="714" y2="548" stroke="#17212b" stroke-width="2"/>
+      <line x1="690" y1="554" x2="710" y2="554" stroke="#17212b" stroke-width="2"/>
+      <line x1="694" y1="560" x2="706" y2="560" stroke="#17212b" stroke-width="2"/>
+      <text x="722" y="558" font-size="10" fill="#17212b">GND</text>
+      <line x1="700" y1="468" x2="760" y2="468" stroke="#17212b" stroke-width="2"/>
+      <rect x="760" y="452" width="36" height="26" fill="#fff" stroke="#17212b" stroke-width="1.5"/>
+      <text x="778" y="462" font-size="9.5" text-anchor="middle" fill="#17212b">1 МΩ</text>
+      <text x="778" y="474" font-size="9" text-anchor="middle" fill="#5d6b7a">разряд</text>
+      <line x1="796" y1="468" x2="836" y2="468" stroke="#17212b" stroke-width="2"/>
+      <rect x="836" y="450" width="144" height="36" rx="8" fill="#e8eef5" stroke="#5d6b7a"/>
+      <text x="908" y="466" font-size="11" text-anchor="middle" fill="#17212b" font-weight="600">GPIO35 (ADC)</text>
+      <text x="908" y="480" font-size="10" text-anchor="middle" fill="#5d6b7a">амплитуда</text>
+
+      <!-- Notes row -->
+      <text x="24" y="590" font-size="10.5" fill="#5d6b7a">Питание: +12 В для TC4427 и ОУ (однополярное, BIAS 6 В); цифровая часть — 3,3 В ESP32; земли соединять в одной точке у АЦП.</text>
+      <text x="24" y="606" font-size="10.5" fill="#5d6b7a">BAV99 ограничивает вход ОУ на 0…3,3 В; C1/C2 развязывают по постоянному току; номиналы даны для 40–54 кГц.</text>
+    </svg>
+    <figcaption>Рис. 3. Схема аналогового тракта для макета. Точные номиналы уточняются при настройке: Rf/Rg задают усиление каскадов (100 и 20), порог LM311 — подстроечником 10 кΩ.</figcaption>
+  </figure>
+  <div class="grid2">
+    <div>
+      <h3>Ключевые узлы и номиналы</h3>
+      <table>
+        <thead><tr><th>Узел</th><th>Компонент / номинал</th><th>Зачем</th></tr></thead>
+        <tbody>
+          <tr><td>Пульсер</td><td>TC4427, 12 В, R1 100 Ω</td><td>драйвер пьезо ~2 нФ, вход 3,3 В</td></tr>
+          <tr><td>Защита</td><td>C1 100 нФ, R2 1 кΩ, BAV99</td><td>развязка и ограничение входа ОУ</td></tr>
+          <tr><td>Каскад 1</td><td>NE5532, Rf1 100 кΩ, Rg1 1 кΩ</td><td>усиление ×100 (~40 дБ), полоса ~100 кГц</td></tr>
+          <tr><td>Каскад 2</td><td>NE5532, Rf2 20 кΩ, Rg2 1 кΩ</td><td>усиление ×20 (~26 дБ), итого ≈66 дБ</td></tr>
+          <tr><td>Компаратор</td><td>LM311 + подстроечник 10 кΩ</td><td>фронт первого прихода → GPIO34</td></tr>
+          <tr><td>Пик-детектор</td><td>BAT85, 10 нФ ∥ 1 МΩ</td><td>амплитуда → ADC GPIO35</td></tr>
+          <tr><td>Питание</td><td>+12 В; BIAS 6 В (10к/10к + 10 мкФ)</td><td>однополярное питание ОУ</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Калибровка и земля</h3>
+      <ul>
+        <li>Задержку электроники <code>delay_ns</code> измеряем один раз: датчики вплотную через гель (путь ≈ 0) или стальной стержень известной длины (<code>Vp ≈ 5900 м/с</code>).</li>
+        <li>Земли аналога и цифры соединяем в одной точке у АЦП; вход ОУ — короткий, с экраном; питание аналога — через LC/феррит от цифрового.</li>
+        <li>Порог компаратора ставим выше звона и наводок пульсера; при необходимости — бланкирование на время выстрела.</li>
+        <li>Осциллограф (DSO138 / FNIRSI 1013D или лабораторный) сильно ускорит отладку: сначала увидеть пачку на TX, потом сигнал на выходе усилителя, потом фронт компаратора.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="mechanics">
+  <h2>8. Конструкция и крепление датчиков</h2>
+  <figure class="figure">
+    <svg viewBox="0 0 1020 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Чертёж прижимного держателя датчиков и сетки сканирования">
+      <defs>
+        <pattern id="gp3" width="9" height="9" patternUnits="userSpaceOnUse">
+          <rect width="9" height="9" fill="#c9ced6"/>
+          <circle cx="2" cy="2" r="1" fill="#7c8491"/>
+          <circle cx="6.5" cy="6" r="0.9" fill="#6f7784"/>
+        </pattern>
+        <marker id="aM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#17212b"/>
+        </marker>
+      </defs>
+      <!-- Left: cross-section -->
+      <text x="26" y="30" font-size="15" font-weight="700" fill="#10243f">Разрез прижимного держателя (C-образная струбцина)</text>
+      <!-- slab -->
+      <rect x="120" y="196" width="290" height="58" rx="3" fill="url(#gp3)" stroke="#6f7784" stroke-width="1.5"/>
+      <text x="265" y="230" font-size="12" text-anchor="middle" fill="#17212b">гранитная плита 20 мм</text>
+      <!-- C frame -->
+      <path d="M64 112 H430 V128 H82 V344 H430 V360 H64 Z" fill="#dfe5ec" stroke="#5d6b7a" stroke-width="2"/>
+      <!-- top probe holder -->
+      <rect x="212" y="86" width="92" height="14" rx="3" fill="#aeb9c7" stroke="#5d6b7a"/>
+      <line x1="232" y1="100" x2="232" y2="124" stroke="#5d6b7a" stroke-width="2"/>
+      <line x1="284" y1="100" x2="284" y2="124" stroke="#5d6b7a" stroke-width="2"/>
+      <path d="M232 104 q8 6 0 12 q-8 6 0 12 M284 104 q-8 6 0 12 q8 6 0 12" stroke="#5d6b7a" stroke-width="1.8" fill="none"/>
+      <rect x="206" y="128" width="104" height="30" rx="6" fill="#e8eef5" stroke="#5d6b7a" stroke-width="1.5"/>
+      <text x="258" y="148" font-size="11" text-anchor="middle" fill="#17212b">TX 54 кГц</text>
+      <rect x="214" y="158" width="88" height="8" rx="3" fill="#6cb6ff"/>
+      <!-- top spring / screw -->
+      <line x1="258" y1="86" x2="258" y2="62" stroke="#5d6b7a" stroke-width="3"/>
+      <rect x="242" y="52" width="32" height="12" rx="2" fill="#aeb9c7" stroke="#5d6b7a"/>
+      <text x="354" y="74" font-size="11" fill="#5d6b7a">винт / пружина</text>
+      <line x1="320" y1="70" x2="290" y2="70" stroke="#5d6b7a" stroke-width="1.2" marker-end="url(#aM)"/>
+      <!-- bottom probe holder -->
+      <rect x="212" y="304" width="92" height="14" rx="3" fill="#aeb9c7" stroke="#5d6b7a"/>
+      <line x1="232" y1="304" x2="232" y2="280" stroke="#5d6b7a" stroke-width="2"/>
+      <line x1="284" y1="304" x2="284" y2="280" stroke="#5d6b7a" stroke-width="2"/>
+      <path d="M232 300 q8 -6 0 -12 q-8 -6 0 -12 M284 300 q-8 -6 0 -12 q8 -6 0 -12" stroke="#5d6b7a" stroke-width="1.8" fill="none"/>
+      <rect x="206" y="262" width="104" height="30" rx="6" fill="#e8eef5" stroke="#5d6b7a" stroke-width="1.5"/>
+      <text x="258" y="282" font-size="11" text-anchor="middle" fill="#17212b">RX 54 кГц</text>
+      <rect x="214" y="254" width="88" height="8" rx="3" fill="#6cb6ff"/>
+      <!-- labels -->
+      <text x="330" y="188" font-size="11" fill="#1f6feb">слой геля</text>
+      <line x1="318" y1="184" x2="300" y2="164" stroke="#1f6feb" stroke-width="1"/>
+      <text x="330" y="268" font-size="11" fill="#1f6feb">слой геля</text>
+      <line x1="318" y1="264" x2="300" y2="256" stroke="#1f6feb" stroke-width="1"/>
+      <line x1="150" y1="168" x2="150" y2="256" stroke="#17212b" stroke-width="1.2" marker-start="url(#aM)" marker-end="url(#aM)"/>
+      <text x="142" y="216" font-size="11" text-anchor="end" fill="#17212b">L = 20 мм</text>
+      <text x="446" y="132" font-size="11" fill="#17212b">F ≈ 5–15 Н</text>
+      <path d="M470 150 V190" stroke="#c0392b" stroke-width="2" marker-end="url(#aM)"/>
+      <text x="476" y="206" font-size="10.5" fill="#5d6b7a">постоянный прижим</text>
+      <text x="476" y="222" font-size="10.5" fill="#5d6b7a">через пружину</text>
+      <text x="26" y="404" font-size="11" fill="#2b3440">• Датчики соосны, гель с обеих сторон, усилие прижима постоянно.</text>
+      <text x="26" y="424" font-size="11" fill="#2b3440">• Кабели — экранированные, закреплены, чтобы не тянуть держатель.</text>
+
+      <!-- Right: plan view grid -->
+      <text x="560" y="30" font-size="15" font-weight="700" fill="#10243f">План сканирования: сетка 11 × 7</text>
+      <rect x="600" y="70" width="360" height="240" rx="4" fill="url(#gp3)" stroke="#6f7784"/>
+      <!-- grid dots and lines -->
+      <g stroke="#ffffff" stroke-width="1" opacity="0.7">
+        <line x1="600" y1="104" x2="960" y2="104"/><line x1="600" y1="139" x2="960" y2="139"/>
+        <line x1="600" y1="173" x2="960" y2="173"/><line x1="600" y1="207" x2="960" y2="207"/>
+        <line x1="600" y1="242" x2="960" y2="242"/><line x1="600" y1="276" x2="960" y2="276"/>
+        <line x1="633" y1="70" x2="633" y2="310"/><line x1="665" y1="70" x2="665" y2="310"/>
+        <line x1="698" y1="70" x2="698" y2="310"/><line x1="731" y1="70" x2="731" y2="310"/>
+        <line x1="764" y1="70" x2="764" y2="310"/><line x1="796" y1="70" x2="796" y2="310"/>
+        <line x1="829" y1="70" x2="829" y2="310"/><line x1="862" y1="70" x2="862" y2="310"/>
+        <line x1="895" y1="70" x2="895" y2="310"/><line x1="927" y1="70" x2="927" y2="310"/>
+      </g>
+      <g fill="#10243f">
+        <circle cx="616" cy="87" r="2.6"/><circle cx="649" cy="87" r="2.8"/><circle cx="682" cy="87" r="2.7"/><circle cx="715" cy="87" r="2.6"/><circle cx="748" cy="87" r="2.8"/><circle cx="780" cy="87" r="2.7"/><circle cx="813" cy="87" r="2.6"/><circle cx="846" cy="87" r="2.8"/><circle cx="879" cy="87" r="2.7"/><circle cx="911" cy="87" r="2.6"/><circle cx="944" cy="87" r="2.8"/>
+        <circle cx="616" cy="121" r="2.7"/><circle cx="649" cy="121" r="2.6"/><circle cx="682" cy="121" r="2.8"/><circle cx="715" cy="121" r="2.7"/><circle cx="748" cy="121" r="2.6"/><circle cx="780" cy="121" r="2.8"/><circle cx="813" cy="121" r="2.7"/><circle cx="846" cy="121" r="2.6"/><circle cx="879" cy="121" r="2.8"/><circle cx="911" cy="121" r="2.7"/><circle cx="944" cy="121" r="2.6"/>
+        <circle cx="616" cy="156" r="2.6"/><circle cx="649" cy="156" r="2.7"/><circle cx="682" cy="156" r="2.6"/><circle cx="715" cy="156" r="2.8"/><circle cx="748" cy="156" r="2.7"/><circle cx="780" cy="156" r="2.6"/><circle cx="813" cy="156" r="2.8"/><circle cx="846" cy="156" r="2.7"/><circle cx="879" cy="156" r="2.6"/><circle cx="911" cy="156" r="2.8"/><circle cx="944" cy="156" r="2.7"/>
+        <circle cx="616" cy="190" r="2.7"/><circle cx="649" cy="190" r="2.6"/><circle cx="682" cy="190" r="2.8"/><circle cx="715" cy="190" r="2.7"/><circle cx="748" cy="190" r="2.6"/><circle cx="780" cy="190" r="2.8"/><circle cx="813" cy="190" r="2.7"/><circle cx="846" cy="190" r="2.6"/><circle cx="879" cy="190" r="2.8"/><circle cx="911" cy="190" r="2.7"/><circle cx="944" cy="190" r="2.6"/>
+        <circle cx="616" cy="224" r="2.6"/><circle cx="649" cy="224" r="2.7"/><circle cx="682" cy="224" r="2.6"/><circle cx="715" cy="224" r="2.8"/><circle cx="748" cy="224" r="2.7"/><circle cx="780" cy="224" r="2.6"/><circle cx="813" cy="224" r="2.8"/><circle cx="846" cy="224" r="2.7"/><circle cx="879" cy="224" r="2.6"/><circle cx="911" cy="224" r="2.8"/><circle cx="944" cy="224" r="2.7"/>
+        <circle cx="616" cy="259" r="2.7"/><circle cx="649" cy="259" r="2.6"/><circle cx="682" cy="259" r="2.8"/><circle cx="715" cy="259" r="2.7"/><circle cx="748" cy="259" r="2.6"/><circle cx="780" cy="259" r="2.8"/><circle cx="813" cy="259" r="2.7"/><circle cx="846" cy="259" r="2.6"/><circle cx="879" cy="259" r="2.8"/><circle cx="911" cy="259" r="2.7"/><circle cx="944" cy="259" r="2.6"/>
+        <circle cx="616" cy="293" r="2.6"/><circle cx="649" cy="293" r="2.7"/><circle cx="682" cy="293" r="2.6"/><circle cx="715" cy="293" r="2.8"/><circle cx="748" cy="293" r="2.7"/><circle cx="780" cy="293" r="2.6"/><circle cx="813" cy="293" r="2.8"/><circle cx="846" cy="293" r="2.7"/><circle cx="879" cy="293" r="2.6"/><circle cx="911" cy="293" r="2.8"/><circle cx="944" cy="293" r="2.7"/>
+      </g>
+      <ellipse cx="748" cy="190" rx="34" ry="24" fill="#c0392b" opacity="0.55"/>
+      <text x="748" y="194" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">дефект</text>
+      <text x="600" y="332" font-size="11" fill="#5d6b7a">600 × 400 мм, шаг ≈ 55 мм; X→, Y↓; одна точка = один УЗ-выстрел</text>
+      <text x="600" y="352" font-size="11" fill="#2b3440">В будущем — шаговые двигатели / ручной сканер по сетке.</text>
+      <text x="600" y="372" font-size="11" fill="#2b3440">Для курсового достаточно ручного переноса держателя по разметке.</text>
+    </svg>
+    <figcaption>Рис. 4. Механика: прижимной держатель с пружиной (слева) и план сканирования по сетке (справа). Это зона ответственности конструкторской части проекта; от стабильности прижима и слоя геля сильнее всего зависит повторяемость.</figcaption>
+  </figure>
+</section>
+
+<section class="card" id="timing">
+  <h2>9. Временная диаграмма TOF</h2>
+  <figure class="figure">
+    <svg viewBox="0 0 1020 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Временная диаграмма измерения времени пролёта">
+      <defs>
+        <marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/>
+        </marker>
+      </defs>
+      <text x="24" y="28" font-size="15" font-weight="700" fill="#10243f">Измерение TOF: t0 — старт пачки, t1 — фронт компаратора</text>
+      <!-- Axes 0..80 us mapping x=90..960 -->
+      <line x1="90" y1="360" x2="960" y2="360" stroke="#5d6b7a" stroke-width="1.5"/>
+      <text x="960" y="382" font-size="11" text-anchor="end" fill="#5d6b7a">время, мкс (окно показа ≈ 80 мкс)</text>
+      <line x1="90" y1="50" x2="90" y2="360" stroke="#5d6b7a" stroke-width="1.5"/>
+      <!-- ticks 0,20,40,60,80 -->
+      <g font-size="10.5" fill="#5d6b7a" text-anchor="middle">
+        <line x1="90" y1="360" x2="90" y2="366" stroke="#5d6b7a"/><text x="90" y="380">0</text>
+        <line x1="307" y1="360" x2="307" y2="366" stroke="#5d6b7a"/><text x="307" y="380">20</text>
+        <line x1="525" y1="360" x2="525" y2="366" stroke="#5d6b7a"/><text x="525" y="380">40</text>
+        <line x1="742" y1="360" x2="742" y2="366" stroke="#5d6b7a"/><text x="742" y="380">60</text>
+        <line x1="960" y1="360" x2="960" y2="366" stroke="#5d6b7a"/><text x="960" y="380">80</text>
+      </g>
+      <!-- TX trace y=90 -->
+      <text x="24" y="86" font-size="11" font-weight="600" fill="#17212b">TX: GPIO25</text>
+      <text x="24" y="102" font-size="10" fill="#5d6b7a">пачка 3×54 кГц</text>
+      <line x1="90" y1="118" x2="90" y2="62" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="90" y1="62" x2="118" y2="62" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="118" y1="62" x2="118" y2="118" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="118" y1="118" x2="145" y2="118" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="145" y1="118" x2="145" y2="62" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="145" y1="62" x2="173" y2="62" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="173" y1="62" x2="173" y2="118" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="173" y1="118" x2="200" y2="118" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="200" y1="118" x2="200" y2="62" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="200" y1="62" x2="227" y2="62" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="227" y1="62" x2="227" y2="118" stroke="#1f6feb" stroke-width="2"/>
+      <line x1="227" y1="118" x2="235" y2="118" stroke="#1f6feb" stroke-width="2"/>
+      <text x="244" y="82" font-size="10" fill="#1f6feb">≈55 мкс (3 периода)</text>
+      <!-- t0 marker -->
+      <line x1="90" y1="58" x2="90" y2="150" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <text x="96" y="52" font-size="11" font-weight="700" fill="#c0392b">t0 (старт)</text>
+
+      <!-- RX trace y=190: shifted by 4.2us -> 90 + 4.2/80*870 = 135.7 -->
+      <text x="24" y="176" font-size="11" font-weight="600" fill="#17212b">RX: датчик</text>
+      <text x="24" y="192" font-size="10" fill="#5d6b7a">после усилителя</text>
+      <line x1="136" y1="222" x2="136" y2="166" stroke="#17864b" stroke-width="2"/>
+      <line x1="136" y1="166" x2="148" y2="166" stroke="#17864b" stroke-width="2"/>
+      <line x1="148" y1="166" x2="148" y2="222" stroke="#17864b" stroke-width="2"/>
+      <line x1="148" y1="222" x2="159" y2="222" stroke="#17864b" stroke-width="2"/>
+      <line x1="159" y1="222" x2="159" y2="166" stroke="#17864b" stroke-width="2"/>
+      <line x1="159" y1="166" x2="171" y2="166" stroke="#17864b" stroke-width="2"/>
+      <line x1="171" y1="166" x2="171" y2="222" stroke="#17864b" stroke-width="2"/>
+      <line x1="171" y1="222" x2="183" y2="222" stroke="#17864b" stroke-width="2"/>
+      <line x1="183" y1="222" x2="183" y2="166" stroke="#17864b" stroke-width="2"/>
+      <line x1="183" y1="166" x2="194" y2="166" stroke="#17864b" stroke-width="2"/>
+      <line x1="194" y1="166" x2="194" y2="222" stroke="#17864b" stroke-width="2"/>
+      <line x1="194" y1="222" x2="200" y2="222" stroke="#17864b" stroke-width="2"/>
+      <!-- threshold -->
+      <line x1="300" y1="154" x2="620" y2="154" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="6 4"/>
+      <text x="626" y="158" font-size="10" fill="#c0392b">порог компаратора</text>
+      <line x1="136" y1="162" x2="136" y2="270" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <text x="142" y="152" font-size="11" font-weight="700" fill="#c0392b">t1 = t0 + TOF (≈4,2 мкс для 20 мм)</text>
+
+      <!-- comparator trace y=290 -->
+      <text x="24" y="276" font-size="11" font-weight="600" fill="#17212b">LM311 → GPIO34</text>
+      <text x="24" y="292" font-size="10" fill="#5d6b7a">фронт захватывается таймером</text>
+      <line x1="90" y1="328" x2="136" y2="328" stroke="#17212b" stroke-width="2"/>
+      <line x1="136" y1="328" x2="136" y2="276" stroke="#17212b" stroke-width="2"/>
+      <line x1="136" y1="276" x2="420" y2="276" stroke="#17212b" stroke-width="2"/>
+      <line x1="420" y1="276" x2="420" y2="328" stroke="#17212b" stroke-width="2" stroke-dasharray="4 4"/>
+      <!-- timer delta annotation double arrow between t0 and t1 -->
+      <line x1="90" y1="344" x2="136" y2="344" stroke="#c0392b" stroke-width="2" marker-start="url(#aT)" marker-end="url(#aT)"/>
+      <text x="166" y="348" font-size="10.5" fill="#c0392b">Δt = 12,5 нс × N тиков; Vp = L / (Δt − delay)</text>
+      <!-- formula box right -->
+      <rect x="700" y="52" width="296" height="118" rx="12" fill="#f4f9ff" stroke="#b9d4f0"/>
+      <text x="718" y="76" font-size="12" font-weight="700" fill="#10243f">Пример: плита 20 мм</text>
+      <text x="718" y="96" font-size="11" fill="#2b3440">L = 0,020 м, Vp = 4714 м/с</text>
+      <text x="718" y="114" font-size="11" fill="#2b3440">TOF = 4,24 мкс = 340 тиков</text>
+      <text x="718" y="132" font-size="11" fill="#2b3440">Один тик = 12,5 нс → 0,3% по скорости</text>
+      <text x="718" y="152" font-size="10.5" fill="#5d6b7a">delay ≈ 100–300 нс вычитается калибровкой</text>
+      <!-- note -->
+      <text x="700" y="206" font-size="11" fill="#2b3440">Масштаб диаграммы условный: пачка</text>
+      <text x="700" y="222" font-size="11" fill="#2b3440">занимает 3 периода ≈ 55 мкс, а приход</text>
+      <text x="700" y="238" font-size="11" fill="#2b3440">появляется уже через 4,2 мкс на фоне</text>
+      <text x="700" y="254" font-size="11" fill="#2b3440">продолжающейся пачки — поэтому порог</text>
+      <text x="700" y="270" font-size="11" fill="#2b3440">компаратора ставят выше звона.</text>
+    </svg>
+    <figcaption>Рис. 5. Временная диаграмма сквозного прозвучивания. В прошивке-скелете пачка формируется программным таймингом 80 МГц, а компаратор опрашивается в цикле; для серийной точности следует перейти на аппаратный захват фронта.</figcaption>
+  </figure>
+</section>
+
+<section class="card" id="software">
+  <h2>10. Что уже реализовано в репозитории</h2>
+  <p>Вся программная цепочка УЗ-канала уже в коде и покрыта тестами (<code>cargo test --workspace</code>). Цифровой двойник прогоняет 8 сценариев через настоящий протокол <code>granite-protocol</code> с потерями/переупорядочиванием UDP и выдаёт HTML-отчёты с C-картой и A-сканом.</p>
+  <table>
+    <thead><tr><th>Сценарий</th><th>Ожидается</th><th>Получено</th><th class="num">Балл</th><th class="num">V ср., м/с</th><th class="num">Точек</th></tr></thead>
+    <tbody>
+      <tr><td>healthy</td><td><span class="badge healthy">HEALTHY</span></td><td><span class="badge healthy">HEALTHY</span></td><td class="num">0.0</td><td class="num">4716</td><td class="num">77/77</td></tr>
+      <tr><td>healthy-noisy</td><td><span class="badge healthy">HEALTHY</span></td><td><span class="badge healthy">HEALTHY</span></td><td class="num">1.1</td><td class="num">4719</td><td class="num">77/77</td></tr>
+      <tr><td>lossy-link</td><td><span class="badge healthy">HEALTHY</span></td><td><span class="badge healthy">HEALTHY</span></td><td class="num">0.0</td><td class="num">4716</td><td class="num">67/77</td></tr>
+      <tr><td>crack</td><td><span class="badge defect">DEFECT</span></td><td><span class="badge defect">DEFECT</span></td><td class="num">79.1</td><td class="num">4688</td><td class="num">77/77</td></tr>
+      <tr><td>void</td><td><span class="badge defect">DEFECT</span></td><td><span class="badge defect">DEFECT</span></td><td class="num">75.1</td><td class="num">4694</td><td class="num">77/77</td></tr>
+      <tr><td>delamination</td><td><span class="badge defect">DEFECT</span></td><td><span class="badge defect">DEFECT</span></td><td class="num">65.0</td><td class="num">4708</td><td class="num">77/77</td></tr>
+      <tr><td>thickness-plus</td><td><span class="badge suspect">SUSPECT</span></td><td><span class="badge suspect">SUSPECT</span></td><td class="num">46.3</td><td class="num">4287</td><td class="num">77/77</td></tr>
+      <tr><td>coupling-loss</td><td><span class="badge suspect">SUSPECT</span></td><td><span class="badge suspect">SUSPECT</span></td><td class="num">36.7</td><td class="num">4716</td><td class="num">77/77</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Скорость указана как средняя по достоверным точкам; локальные аномалии (трещина, пустота, расслоение) видны на C-карте и в худших точках. 8/8 — проверка программного тракта, а не замена испытаниям на реальном граните.</p>
+
+  <div class="grid2">
+    <figure class="figure">
+      <svg class="chart" viewBox="0 0 826 505" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Карта сканирования"><text class="chart-title" x="56" y="20">Карта сканирования: балл аномалии</text><rect class="scan-cell" x="56.0" y="34.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(27; 29) мм: V=4709 м/с, dV=-0.1%, dA=-0.2 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="114.2" y="34.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(82; 29) мм: V=4719 м/с, dV=+0.2%, dA=+0.2 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="172.4" y="34.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(136; 29) мм: V=4706 м/с, dV=-0.1%, dA=+0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="230.5" y="34.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(191; 29) мм: V=4710 м/с, dV=-0.0%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="288.7" y="34.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(245; 29) мм: V=4723 м/с, dV=+0.2%, dA=-0.3 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="346.9" y="34.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(300; 29) мм: V=4718 м/с, dV=+0.1%, dA=-0.3 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="405.1" y="34.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(355; 29) мм: V=4711 м/с, dV=-0.0%, dA=-0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="463.3" y="34.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(409; 29) мм: V=4716 м/с, dV=+0.1%, dA=-0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="521.5" y="34.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(464; 29) мм: V=4733 м/с, dV=+0.4%, dA=-0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="579.6" y="34.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(518; 29) мм: V=4704 м/с, dV=-0.2%, dA=+0.3 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="637.8" y="34.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(573; 29) мм: V=4718 м/с, dV=+0.1%, dA=+0.3 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="56.0" y="95.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(27; 86) мм: V=4707 м/с, dV=-0.1%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="114.2" y="95.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(82; 86) мм: V=4707 м/с, dV=-0.1%, dA=+0.2 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="172.4" y="95.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(136; 86) мм: V=4726 м/с, dV=+0.3%, dA=-0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="230.5" y="95.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(191; 86) мм: V=4723 м/с, dV=+0.2%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="288.7" y="95.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(245; 86) мм: V=4724 м/с, dV=+0.3%, dA=-0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="346.9" y="95.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(300; 86) мм: V=4710 м/с, dV=-0.0%, dA=-0.2 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="405.1" y="95.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(355; 86) мм: V=4720 м/с, dV=+0.2%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="463.3" y="95.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(409; 86) мм: V=4720 м/с, dV=+0.2%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="521.5" y="95.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(464; 86) мм: V=4716 м/с, dV=+0.1%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="579.6" y="95.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(518; 86) мм: V=4715 м/с, dV=+0.1%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="637.8" y="95.0" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(573; 86) мм: V=4723 м/с, dV=+0.2%, dA=-0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="56.0" y="155.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(27; 143) мм: V=4714 м/с, dV=+0.0%, dA=-0.3 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="114.2" y="155.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(82; 143) мм: V=4708 м/с, dV=-0.1%, dA=+0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="172.4" y="155.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(136; 143) мм: V=4725 м/с, dV=+0.3%, dA=+0.2 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="230.5" y="155.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(191; 143) мм: V=4701 м/с, dV=-0.2%, dA=-0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="288.7" y="155.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(245; 143) мм: V=4711 м/с, dV=-0.0%, dA=+0.2 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="346.9" y="155.9" width="58.2" height="61.0" fill="rgb(192,57,43)"><title>(300; 143) мм: V=4005 м/с, dV=-15.0%, dA=-13.3 дБ, балл 79.1 (DEFECT)</title></rect><rect class="scan-cell" x="405.1" y="155.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(355; 143) мм: V=4723 м/с, dV=+0.2%, dA=+0.2 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="463.3" y="155.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(409; 143) мм: V=4735 м/с, dV=+0.5%, dA=+0.5 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="521.5" y="155.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(464; 143) мм: V=4701 м/с, dV=-0.2%, dA=-0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="579.6" y="155.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(518; 143) мм: V=4723 м/с, dV=+0.2%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="637.8" y="155.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(573; 143) мм: V=4721 м/с, dV=+0.2%, dA=+0.5 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="56.0" y="216.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(27; 200) мм: V=4716 м/с, dV=+0.1%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="114.2" y="216.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(82; 200) мм: V=4715 м/с, dV=+0.1%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="172.4" y="216.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(136; 200) мм: V=4718 м/с, dV=+0.1%, dA=-0.5 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="230.5" y="216.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(191; 200) мм: V=4706 м/с, dV=-0.1%, dA=-0.3 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="288.7" y="216.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(245; 200) мм: V=4719 м/с, dV=+0.2%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="346.9" y="216.9" width="58.2" height="61.0" fill="rgb(192,57,43)"><title>(300; 200) мм: V=4011 м/с, dV=-14.9%, dA=-13.2 дБ, балл 79.0 (DEFECT)</title></rect><rect class="scan-cell" x="405.1" y="216.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(355; 200) мм: V=4709 м/с, dV=-0.1%, dA=-0.5 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="463.3" y="216.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(409; 200) мм: V=4724 м/с, dV=+0.3%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="521.5" y="216.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(464; 200) мм: V=4727 м/с, dV=+0.3%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="579.6" y="216.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(518; 200) мм: V=4715 м/с, dV=+0.1%, dA=+0.3 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="637.8" y="216.9" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(573; 200) мм: V=4721 м/с, dV=+0.2%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="56.0" y="277.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(27; 257) мм: V=4709 м/с, dV=-0.1%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="114.2" y="277.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(82; 257) мм: V=4709 м/с, dV=-0.1%, dA=-0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="172.4" y="277.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(136; 257) мм: V=4720 м/с, dV=+0.2%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="230.5" y="277.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(191; 257) мм: V=4721 м/с, dV=+0.2%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="288.7" y="277.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(245; 257) мм: V=4716 м/с, dV=+0.1%, dA=-0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="346.9" y="277.8" width="58.2" height="61.0" fill="rgb(192,57,43)"><title>(300; 257) мм: V=3995 м/с, dV=-15.2%, dA=-13.0 дБ, балл 78.7 (DEFECT)</title></rect><rect class="scan-cell" x="405.1" y="277.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(355; 257) мм: V=4720 м/с, dV=+0.2%, dA=+0.3 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="463.3" y="277.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(409; 257) мм: V=4720 м/с, dV=+0.2%, dA=+0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="521.5" y="277.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(464; 257) мм: V=4711 м/с, dV=-0.0%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="579.6" y="277.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(518; 257) мм: V=4700 м/с, dV=-0.2%, dA=-0.2 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="637.8" y="277.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(573; 257) мм: V=4706 м/с, dV=-0.1%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="56.0" y="338.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(27; 314) мм: V=4718 м/с, dV=+0.1%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="114.2" y="338.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(82; 314) мм: V=4721 м/с, dV=+0.2%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="172.4" y="338.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(136; 314) мм: V=4735 м/с, dV=+0.5%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="230.5" y="338.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(191; 314) мм: V=4713 м/с, dV=+0.0%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="288.7" y="338.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(245; 314) мм: V=4695 м/с, dV=-0.4%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="346.9" y="338.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(300; 314) мм: V=4717 м/с, dV=+0.1%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="405.1" y="338.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(355; 314) мм: V=4698 м/с, dV=-0.3%, dA=-0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="463.3" y="338.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(409; 314) мм: V=4713 м/с, dV=+0.0%, dA=+0.3 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="521.5" y="338.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(464; 314) мм: V=4725 м/с, dV=+0.3%, dA=+0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="579.6" y="338.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(518; 314) мм: V=4710 м/с, dV=-0.0%, dA=-0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="637.8" y="338.8" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(573; 314) мм: V=4708 м/с, dV=-0.1%, dA=+0.3 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="56.0" y="399.7" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(27; 371) мм: V=4710 м/с, dV=-0.0%, dA=+0.2 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="114.2" y="399.7" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(82; 371) мм: V=4718 м/с, dV=+0.1%, dA=-0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="172.4" y="399.7" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(136; 371) мм: V=4713 м/с, dV=+0.0%, dA=-0.2 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="230.5" y="399.7" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(191; 371) мм: V=4714 м/с, dV=+0.0%, dA=+0.2 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="288.7" y="399.7" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(245; 371) мм: V=4724 м/с, dV=+0.3%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="346.9" y="399.7" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(300; 371) мм: V=4713 м/с, dV=+0.0%, dA=-0.3 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="405.1" y="399.7" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(355; 371) мм: V=4718 м/с, dV=+0.1%, dA=-0.4 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="463.3" y="399.7" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(409; 371) мм: V=4731 м/с, dV=+0.4%, dA=+0.4 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="521.5" y="399.7" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(464; 371) мм: V=4715 м/с, dV=+0.1%, dA=+0.1 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="579.6" y="399.7" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(518; 371) мм: V=4729 м/с, dV=+0.4%, dA=-0.0 дБ, балл 0.0 (HEALTHY)</title></rect><rect class="scan-cell" x="637.8" y="399.7" width="58.2" height="61.0" fill="rgb(47,158,107)"><title>(573; 371) мм: V=4714 м/с, dV=+0.0%, dA=+0.3 дБ, балл 0.0 (HEALTHY)</title></rect><circle class="marker" cx="376.0" cy="186.4" r="17.5" /><line class="axis" x1="56" y1="461" x2="56" y2="34" /><line class="axis" x1="56" y1="461" x2="696" y2="461" /><text class="axis-label" x="56.0" y="479">0</text><text class="axis-label" x="696.0" y="479" text-anchor="end">x, мм (600)</text><text class="axis-label" x="14" y="34" text-anchor="middle" transform="rotate(-90 14 34)">y, мм</text><text class="axis-label" x="48" y="464.7" text-anchor="end">0</text><text class="axis-label" x="48" y="358.0" text-anchor="end">100</text><text class="axis-label" x="48" y="251.3" text-anchor="end">200</text><text class="axis-label" x="48" y="144.7" text-anchor="end">300</text><text class="axis-label" x="48" y="38.0" text-anchor="end">400</text><rect x="724" y="214.0" width="18" height="5.5" fill="rgb(47,158,107)" /><rect x="724" y="209.0" width="18" height="5.5" fill="rgb(56,158,103)" /><rect x="724" y="204.0" width="18" height="5.5" fill="rgb(66,159,99)" /><rect x="724" y="199.0" width="18" height="5.5" fill="rgb(76,159,96)" /><rect x="724" y="194.0" width="18" height="5.5" fill="rgb(86,160,92)" /><rect x="724" y="189.0" width="18" height="5.5" fill="rgb(96,161,88)" /><rect x="724" y="184.0" width="18" height="5.5" fill="rgb(106,161,85)" /><rect x="724" y="179.0" width="18" height="5.5" fill="rgb(115,162,81)" /><rect x="724" y="174.0" width="18" height="5.5" fill="rgb(125,162,78)" /><rect x="724" y="169.0" width="18" height="5.5" fill="rgb(135,163,74)" /><rect x="724" y="164.0" width="18" height="5.5" fill="rgb(145,164,70)" /><rect x="724" y="159.0" width="18" height="5.5" fill="rgb(155,164,67)" /><rect x="724" y="154.0" width="18" height="5.5" fill="rgb(165,165,63)" /><rect x="724" y="149.0" width="18" height="5.5" fill="rgb(174,165,60)" /><rect x="724" y="144.0" width="18" height="5.5" fill="rgb(184,166,56)" /><rect x="724" y="139.0" width="18" height="5.5" fill="rgb(194,167,52)" /><rect x="724" y="134.0" width="18" height="5.5" fill="rgb(204,167,49)" /><rect x="724" y="129.0" width="18" height="5.5" fill="rgb(214,168,45)" /><rect x="724" y="124.0" width="18" height="5.5" fill="rgb(224,169,42)" /><rect x="724" y="119.0" width="18" height="5.5" fill="rgb(222,162,42)" /><rect x="724" y="114.0" width="18" height="5.5" fill="rgb(220,156,42)" /><rect x="724" y="109.0" width="18" height="5.5" fill="rgb(218,150,42)" /><rect x="724" y="104.0" width="18" height="5.5" fill="rgb(216,144,42)" /><rect x="724" y="99.0" width="18" height="5.5" fill="rgb(215,137,42)" /><rect x="724" y="94.0" width="18" height="5.5" fill="rgb(213,131,42)" /><rect x="724" y="89.0" width="18" height="5.5" fill="rgb(211,125,42)" /><rect x="724" y="84.0" width="18" height="5.5" fill="rgb(209,119,42)" /><rect x="724" y="79.0" width="18" height="5.5" fill="rgb(208,113,42)" /><rect x="724" y="74.0" width="18" height="5.5" fill="rgb(206,106,42)" /><rect x="724" y="69.0" width="18" height="5.5" fill="rgb(204,100,42)" /><rect x="724" y="64.0" width="18" height="5.5" fill="rgb(202,94,42)" /><rect x="724" y="59.0" width="18" height="5.5" fill="rgb(200,88,42)" /><rect x="724" y="54.0" width="18" height="5.5" fill="rgb(199,81,42)" /><rect x="724" y="49.0" width="18" height="5.5" fill="rgb(197,75,42)" /><rect x="724" y="44.0" width="18" height="5.5" fill="rgb(195,69,42)" /><rect x="724" y="39.0" width="18" height="5.5" fill="rgb(193,63,42)" /><rect x="724" y="34.0" width="18" height="5.5" fill="rgb(192,57,43)" /><text class="axis-label" x="748" y="218.0">0 — норма</text><text class="axis-label" x="748" y="140.9">30 — порог</text><text class="axis-label" x="748" y="76.6">55 — дефект</text><text class="axis-label" x="748" y="38.0">70+</text></svg>
+      <figcaption>Рис. 6. Реальный вывод двойника: C-карта сценария «Трещина» (балл 79.1, DEFECT). Зелёный — норма, жёлтый — подозрение, красный — дефект; тёмным кольцом отмечена худшая точка.</figcaption>
+    </figure>
+    <figure class="figure">
+      <svg class="chart" viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A-скан"><text class="chart-title" x="56" y="20">A-скан: (300; 200) мм — дефектов нет</text><line x1="56" y1="30.0" x2="696" y2="30.0" stroke="#e6ebf1" /><line x1="56" y1="74.5" x2="696" y2="74.5" stroke="#e6ebf1" /><line x1="56" y1="119.0" x2="696" y2="119.0" stroke="#e6ebf1" /><line x1="56" y1="163.5" x2="696" y2="163.5" stroke="#e6ebf1" /><line x1="56" y1="208.0" x2="696" y2="208.0" stroke="#e6ebf1" /><line class="axis" x1="56" y1="208" x2="56" y2="30" /><line class="axis" x1="56" y1="208" x2="696" y2="208" /><polyline points="56.0,119.0 56.6,118.7 57.2,119.2 57.9,118.7 58.5,118.5 59.1,119.2 59.8,119.5 60.4,118.9 61.0,118.2 61.6,118.4 62.2,118.8 62.9,119.2 63.5,118.9 64.1,119.6 64.8,119.3 65.4,119.0 66.0,119.4 66.6,118.5 67.2,119.9 67.9,118.8 68.5,118.5 69.1,118.8 69.8,118.6 70.4,118.8 71.0,118.3 71.6,118.2 72.2,118.8 72.9,119.3 73.5,118.4 74.1,118.4 74.8,117.6 75.4,117.1 76.0,117.8 76.6,116.7 77.2,117.1 77.9,116.3 78.5,115.5 79.1,114.9 79.8,115.2 80.4,115.6 81.0,114.3 81.6,115.9 82.2,114.7 82.9,114.1 83.5,114.9 84.1,113.6 84.8,114.7 85.4,115.6 86.0,115.1 86.6,115.0 87.2,116.0 87.9,116.6 88.5,116.8 89.1,117.7 89.8,118.0 90.4,119.4 91.0,120.3 91.6,122.4 92.2,123.6 92.9,124.8 93.5,125.7 94.1,127.3 94.8,127.8 95.4,129.4 96.0,131.8 96.6,133.1 97.2,134.2 97.9,135.5 98.5,137.0 99.1,138.3 99.8,139.5 100.4,140.6 101.0,141.8 101.6,142.8 102.2,142.3 102.9,143.5 103.5,144.1 104.1,144.5 104.8,144.3 105.4,143.6 106.0,142.6 106.6,141.8 107.2,140.5 107.9,139.5 108.5,138.0 109.1,136.3 109.8,133.3 110.4,132.1 111.0,129.0 111.6,127.0 112.2,123.5 112.9,120.0 113.5,117.2 114.1,114.0 114.8,110.5 115.4,106.9 116.0,103.9 116.6,99.9 117.2,96.7 117.9,92.5 118.5,89.6 119.1,86.0 119.8,83.8 120.4,79.4 121.0,76.3 121.6,74.4 122.2,72.5 122.9,69.1 123.5,68.8 124.1,67.5 124.8,66.2 125.4,65.7 126.0,65.0 126.6,65.8 127.3,66.8 127.9,67.4 128.5,69.4 129.1,71.3 129.8,74.4 130.4,76.0 131.0,79.2 131.6,82.9 132.2,86.4 132.9,91.6 133.5,95.4 134.1,100.5 134.8,105.2 135.4,110.8 136.0,115.6 136.6,120.8 137.2,127.9 137.9,132.2 138.5,138.2 139.1,144.1 139.8,149.3 140.4,155.1 141.0,159.0 141.6,164.7 142.2,169.2 142.9,174.3 143.5,177.5 144.1,181.3 144.8,183.2 145.4,186.3 146.0,187.8 146.6,190.8 147.2,191.9 147.9,191.9 148.5,193.8 149.1,191.9 149.8,190.9 150.4,189.2 151.0,186.7 151.6,184.2 152.2,182.1 152.9,178.8 153.5,173.6 154.1,169.2 154.8,164.8 155.4,160.1 156.0,154.8 156.6,147.3 157.2,142.6 157.9,135.9 158.5,129.9 159.1,123.2 159.8,116.0 160.4,109.6 161.0,102.6 161.6,96.1 162.2,91.4 162.9,85.3 163.5,80.4 164.1,73.9 164.8,68.7 165.4,65.3 166.0,61.2 166.6,57.4 167.2,54.8 167.9,50.6 168.5,48.7 169.1,47.7 169.8,45.6 170.4,46.1 171.0,45.2 171.6,45.9 172.2,47.3 172.9,49.9 173.5,50.3 174.1,53.6 174.8,56.7 175.4,59.5 176.0,64.8 176.6,67.8 177.2,72.4 177.9,76.1 178.5,82.9 179.1,87.1 179.8,93.0 180.4,97.8 181.0,103.6 181.6,109.7 182.2,116.2 182.9,121.6 183.5,126.0 184.1,132.1 184.8,136.2 185.4,142.3 186.0,145.7 186.6,150.4 187.3,154.2 187.9,157.7 188.5,161.2 189.1,163.6 189.8,167.2 190.4,169.0 191.0,169.7 191.6,172.4 192.3,172.9 192.9,172.1 193.5,172.7 194.1,171.5 194.8,170.2 195.4,170.2 196.0,167.7 196.6,166.2 197.2,164.5 197.9,162.4 198.5,159.1 199.1,156.4 199.8,152.6 200.4,149.4 201.0,145.6 201.6,142.9 202.2,139.0 202.9,134.6 203.5,132.4 204.1,127.3 204.8,123.6 205.4,121.2 206.0,118.0 206.6,115.4 207.2,111.1 207.9,109.2 208.5,106.1 209.1,104.3 209.8,102.1 210.4,101.0 211.0,97.9 211.6,97.0 212.3,96.8 212.9,96.0 213.5,95.2 214.1,93.9 214.8,93.4 215.4,93.5 216.0,94.8 216.6,94.1 217.2,94.6 217.9,95.2 218.5,97.6 219.1,97.3 219.8,99.6 220.4,100.8 221.0,102.3 221.6,103.3 222.2,104.8 222.9,106.8 223.5,108.6 224.1,110.0 224.8,110.4 225.4,111.6 226.0,114.0 226.6,114.3 227.2,115.5 227.9,116.8 228.5,117.9 229.1,118.8 229.8,119.6 230.4,120.2 231.0,121.5 231.6,121.9 232.3,123.4 232.9,122.7 233.5,124.3 234.1,123.0 234.8,123.6 235.4,123.3 236.0,123.7 236.6,122.8 237.2,123.2 237.9,123.6 238.5,122.4 239.1,122.2 239.8,122.1 240.4,121.5 241.0,121.5 241.6,121.7 242.2,121.4 242.9,121.7 243.5,121.5 244.1,120.6 244.8,119.9 245.4,120.6 246.0,119.6 246.6,118.9 247.2,118.7 247.9,119.0 248.5,119.3 249.1,118.6 249.8,119.8 250.4,119.0 251.0,119.2 251.6,118.7 252.2,118.7 252.9,118.6 253.5,118.5 254.1,119.1 254.8,119.2 255.4,118.8 256.0,118.3 256.6,118.6 257.2,119.0 257.9,119.5 258.5,118.8 259.1,118.7 259.8,118.6 260.4,118.7 261.0,119.2 261.6,118.8 262.2,118.1 262.9,118.9 263.5,118.5 264.1,119.3 264.8,118.6 265.4,119.0 266.0,118.9 266.6,119.0 267.2,118.7 267.9,119.3 268.5,119.3 269.1,118.8 269.8,119.5 270.4,119.0 271.0,118.5 271.6,119.9 272.2,118.8 272.9,119.6 273.5,118.0 274.1,119.1 274.8,117.5 275.4,119.3 276.0,118.5 276.6,118.2 277.2,118.9 277.9,118.3 278.5,118.2 279.1,117.8 279.8,119.6 280.4,120.0 281.0,118.9 281.6,118.8 282.2,119.1 282.9,118.8 283.5,119.0 284.1,119.1 284.8,119.7 285.4,118.4 286.0,119.9 286.6,119.5 287.2,119.4 287.9,119.2 288.5,119.1 289.1,118.4 289.8,119.6 290.4,119.2 291.0,119.1 291.6,118.1 292.2,118.8 292.9,119.3 293.5,119.4 294.1,118.9 294.8,119.0 295.4,119.6 296.0,119.3 296.6,118.9 297.2,118.4 297.9,117.8 298.5,119.5 299.1,118.7 299.8,118.0 300.4,119.1 301.0,119.2 301.6,118.8 302.2,119.1 302.9,118.5 303.5,119.5 304.1,118.8 304.8,118.8 305.4,119.6 306.0,119.0 306.6,118.9 307.2,119.7 307.9,118.7 308.5,118.5 309.1,119.0 309.8,118.9 310.4,118.9 311.0,119.4 311.6,119.0 312.2,118.5 312.9,118.5 313.5,118.7 314.1,118.1 314.8,119.3 315.4,119.0 316.0,119.4 316.6,118.8 317.3,118.2 317.9,119.3 318.5,120.1 319.1,118.8 319.8,118.8 320.4,118.8 321.0,118.6 321.6,119.0 322.2,119.5 322.9,119.4 323.5,118.9 324.1,118.7 324.8,119.4 325.4,119.8 326.0,119.3 326.6,119.4 327.2,118.3 327.9,119.3 328.5,119.8 329.1,118.8 329.8,119.3 330.4,119.1 331.0,118.7 331.6,119.0 332.3,119.7 332.9,119.2 333.5,118.7 334.1,118.2 334.8,120.7 335.4,119.0 336.0,118.5 336.6,119.0 337.2,119.2 337.9,118.4 338.5,119.1 339.1,118.0 339.8,119.9 340.4,119.2 341.0,119.1 341.6,118.4 342.3,118.4 342.9,119.0 343.5,119.0 344.1,119.2 344.8,118.2 345.4,119.4 346.0,119.2 346.6,118.4 347.2,118.5 347.9,118.5 348.5,119.3 349.1,119.7 349.8,119.9 350.4,118.9 351.0,119.4 351.6,119.0 352.2,118.4 352.9,118.7 353.5,119.6 354.1,118.2 354.8,119.2 355.4,118.5 356.0,119.5 356.6,119.1 357.2,119.1 357.9,118.6 358.5,119.1 359.1,118.5 359.8,118.5 360.4,119.6 361.0,118.9 361.6,119.1 362.2,119.4 362.9,119.8 363.5,119.1 364.1,119.5 364.8,118.0 365.4,119.2 366.0,119.3 366.6,119.4 367.2,119.4 367.9,119.9 368.5,118.9 369.1,119.2 369.8,120.0 370.4,118.6 371.0,118.8 371.6,118.7 372.3,119.3 372.9,118.4 373.5,119.4 374.1,118.5 374.8,119.2 375.4,118.2 376.0,119.7 376.6,119.0 377.2,119.5 377.9,118.5 378.5,118.3 379.1,119.3 379.8,119.1 380.4,119.4 381.0,118.5 381.6,118.8 382.2,118.1 382.9,119.4 383.5,118.5 384.1,119.3 384.8,119.2 385.4,118.8 386.0,119.0 386.6,118.8 387.2,118.8 387.9,119.3 388.5,119.5 389.1,119.0 389.8,119.5 390.4,118.6 391.0,119.0 391.6,119.0 392.2,118.5 392.9,118.1 393.5,118.7 394.1,119.0 394.8,119.2 395.4,119.1 396.0,118.8 396.6,119.7 397.3,119.2 397.9,119.0 398.5,118.7 399.1,119.1 399.8,119.6 400.4,119.3 401.0,118.7 401.6,118.8 402.2,118.1 402.9,119.2 403.5,119.1 404.1,118.4 404.8,119.0 405.4,119.0 406.0,119.6 406.6,119.5 407.2,120.1 407.9,118.7 408.5,120.1 409.1,118.6 409.8,119.3 410.4,119.2 411.0,118.6 411.6,119.0 412.2,119.1 412.9,119.7 413.5,117.8 414.1,119.8 414.8,119.4 415.4,119.5 416.0,119.0 416.6,119.3 417.2,119.7 417.9,119.0 418.5,119.2 419.1,119.0 419.8,118.8 420.4,118.6 421.0,119.1 421.6,118.5 422.3,119.7 422.9,118.6 423.5,118.6 424.1,118.2 424.8,120.0 425.4,117.8 426.0,119.4 426.6,117.9 427.2,118.4 427.9,118.9 428.5,118.6 429.1,119.2 429.8,118.6 430.4,119.7 431.0,118.4 431.6,119.6 432.2,119.0 432.9,119.3 433.5,119.5 434.1,118.6 434.8,119.7 435.4,118.4 436.0,118.7 436.6,118.9 437.2,118.9 437.9,118.6 438.5,118.9 439.1,118.4 439.8,118.6 440.4,118.7 441.0,119.8 441.6,118.6 442.2,118.6 442.9,119.4 443.5,119.1 444.1,118.9 444.8,119.1 445.4,119.1 446.0,119.5 446.6,119.2 447.3,118.0 447.9,119.2 448.5,119.2 449.1,118.6 449.8,118.4 450.4,118.3 451.0,118.7 451.6,119.5 452.2,119.0 452.9,119.4 453.5,118.7 454.1,119.0 454.8,119.4 455.4,119.3 456.0,118.5 456.6,118.9 457.2,118.7 457.9,119.2 458.5,119.2 459.1,119.4 459.8,118.4 460.4,117.9 461.0,118.5 461.6,118.6 462.2,118.9 462.9,118.1 463.5,119.1 464.1,119.2 464.8,118.5 465.4,118.7 466.0,119.1 466.6,118.5 467.2,119.0 467.9,118.7 468.5,118.6 469.1,119.4 469.8,119.2 470.4,118.2 471.0,118.9 471.6,119.5 472.3,119.3 472.9,119.2 473.5,118.1 474.1,118.8 474.8,120.2 475.4,117.7 476.0,118.9 476.6,119.4 477.2,119.0 477.9,118.7 478.5,118.9 479.1,118.6 479.8,118.5 480.4,119.4 481.0,119.1 481.6,119.7 482.2,118.5 482.9,118.9 483.5,119.4 484.1,119.0 484.8,118.7 485.4,118.6 486.0,119.3 486.6,118.7 487.2,118.5 487.9,118.3 488.5,119.0 489.1,119.6 489.8,119.5 490.4,118.2 491.0,119.2 491.6,119.0 492.3,119.1 492.9,118.4 493.5,119.2 494.1,119.1 494.8,118.2 495.4,118.9 496.0,119.7 496.6,119.1 497.3,118.5 497.9,118.2 498.5,118.4 499.1,118.9 499.8,118.9 500.4,118.8 501.0,119.0 501.6,118.1 502.2,118.9 502.9,119.4 503.5,119.0 504.1,119.8 504.8,119.4 505.4,119.4 506.0,119.4 506.6,117.9 507.2,117.7 507.9,118.8 508.5,118.5 509.1,118.6 509.8,119.0 510.4,119.2 511.0,118.7 511.6,118.9 512.2,118.5 512.9,118.8 513.5,119.2 514.1,118.8 514.8,118.4 515.4,119.7 516.0,119.4 516.6,119.5 517.2,118.8 517.9,118.9 518.5,118.9 519.1,119.0 519.8,118.0 520.4,119.8 521.0,118.3 521.6,118.9 522.2,119.7 522.9,119.4 523.5,118.4 524.1,119.6 524.8,118.8 525.4,119.3 526.0,119.1 526.6,118.7 527.2,119.2 527.9,119.3 528.5,119.4 529.1,118.5 529.8,118.1 530.4,118.8 531.0,120.0 531.6,119.2 532.2,119.0 532.9,119.0 533.5,119.0 534.1,119.4 534.8,118.7 535.4,118.9 536.0,118.8 536.6,119.2 537.2,119.4 537.9,118.0 538.5,118.1 539.1,120.1 539.8,118.4 540.4,119.0 541.0,119.1 541.6,118.4 542.2,119.0 542.9,119.5 543.5,119.7 544.1,118.1 544.8,119.3 545.4,119.3 546.0,118.9 546.6,118.4 547.2,120.1 547.9,119.2 548.5,118.9 549.1,119.4 549.8,119.7 550.4,118.3 551.0,119.3 551.6,119.0 552.2,118.8 552.9,119.5 553.5,118.7 554.1,118.6 554.8,119.2 555.4,118.6 556.0,118.6 556.6,118.2 557.2,119.5 557.9,119.3 558.5,119.5 559.1,119.6 559.8,119.3 560.4,120.2 561.0,117.8 561.6,119.8 562.2,118.7 562.9,118.7 563.5,118.9 564.1,118.7 564.8,118.7 565.4,119.7 566.0,118.1 566.6,119.5 567.2,119.2 567.9,118.2 568.5,118.9 569.1,119.3 569.8,119.8 570.4,118.6 571.0,119.5 571.6,118.2 572.3,119.3 572.9,119.2 573.5,118.8 574.1,119.2 574.8,119.7 575.4,118.3 576.0,119.9 576.6,119.1 577.2,119.5 577.9,118.9 578.5,118.6 579.1,119.1 579.8,118.5 580.4,118.5 581.0,119.4 581.6,118.8 582.2,118.8 582.9,119.9 583.5,119.5 584.1,120.1 584.8,119.4 585.4,119.2 586.0,119.3 586.6,119.6 587.2,119.1 587.9,119.0 588.5,118.8 589.1,118.8 589.8,119.9 590.4,118.6 591.0,119.1 591.6,118.5 592.3,119.0 592.9,118.3 593.5,119.0 594.1,118.3 594.8,119.2 595.4,118.9 596.0,118.6 596.6,118.9 597.2,119.7 597.9,118.6 598.5,117.6 599.1,118.7 599.8,119.0 600.4,118.8 601.0,120.0 601.6,119.8 602.2,118.7 602.9,118.3 603.5,119.0 604.1,119.7 604.8,119.3 605.4,118.8 606.0,119.3 606.6,118.5 607.2,119.1 607.9,119.6 608.5,118.8 609.1,119.2 609.8,119.0 610.4,118.8 611.0,119.4 611.6,118.9 612.2,119.4 612.9,119.4 613.5,119.0 614.1,118.7 614.8,118.7 615.4,118.6 616.0,118.4 616.6,118.7 617.3,118.8 617.9,119.4 618.5,119.4 619.1,119.5 619.8,119.0 620.4,118.4 621.0,119.1 621.6,119.5 622.2,119.2 622.9,119.6 623.5,119.1 624.1,119.6 624.8,119.4 625.4,119.1 626.0,119.4 626.6,118.4 627.2,118.8 627.9,119.4 628.5,119.0 629.1,119.0 629.8,118.9 630.4,119.4 631.0,119.3 631.6,118.5 632.2,119.5 632.9,118.3 633.5,119.2 634.1,118.4 634.8,119.9 635.4,117.9 636.0,119.0 636.6,119.1 637.3,119.7 637.9,119.1 638.5,119.2 639.1,119.4 639.8,119.0 640.4,118.8 641.0,119.0 641.6,119.3 642.3,119.0 642.9,119.9 643.5,119.2 644.1,120.0 644.8,119.4 645.4,119.0 646.0,118.6 646.6,119.3 647.2,118.6 647.9,119.2 648.5,119.0 649.1,119.2 649.8,118.4 650.4,119.3 651.0,118.3 651.6,119.1 652.2,118.7 652.9,119.7 653.5,119.4 654.1,118.7 654.8,118.3 655.4,118.8 656.0,118.6 656.6,118.7 657.2,119.1 657.9,119.4 658.5,119.5 659.1,118.4 659.8,119.6 660.4,119.4 661.0,118.0 661.6,119.1 662.3,119.2 662.9,119.2 663.5,118.4 664.1,119.1 664.8,119.0 665.4,119.4 666.0,118.1 666.6,119.1 667.2,119.6 667.9,119.6 668.5,118.0 669.1,119.7 669.8,118.7 670.4,118.3 671.0,119.1 671.6,119.4 672.2,118.7 672.9,118.8 673.5,119.0 674.1,119.4 674.8,118.3 675.4,119.0 676.0,118.9 676.6,118.6 677.3,118.9 677.9,118.6 678.5,117.8 679.1,118.3 679.8,119.1 680.4,118.9 681.0,119.0 681.6,118.9 682.3,119.4 682.9,119.2 683.5,119.8 684.1,118.8 684.8,118.4 685.4,118.7 686.0,119.2 686.6,119.2 687.3,119.3 687.9,118.8 688.5,118.9 689.1,119.9 689.8,118.8 690.4,119.5 691.0,118.4 691.6,118.7 692.3,119.3 692.9,118.9 693.5,119.2 694.1,118.2 694.8,119.0 695.4,118.8" fill="none" stroke="#1f6feb" stroke-width="1.2" /><line x1="66.9" y1="30" x2="66.9" y2="208" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="3 3" /><text x="70.9" y="42" fill="#c0392b" font-size="11">истинный приход 4.4 мкс</text><line x1="78.0" y1="30" x2="78.0" y2="208" stroke="#10243f" stroke-width="1.4" stroke-dasharray="6 3" /><text x="82.0" y="42" fill="#10243f" font-size="11">детектор 8.8 мкс</text><text class="axis-label" x="56" y="238">0</text><text class="axis-label" x="696" y="238" text-anchor="end">время, мкс (256)</text></svg>
+      <figcaption>Рис. 7. Реальный вывод двойника: A-скан здоровой плиты. Красная пунктирная линия — истинный приход, тёмная — момент, найденный автодетектором по огибающей.</figcaption>
+    </figure>
+  </div>
+
+  <h3>Команды</h3>
+  <pre><code># Валидационный набор УЗ-двойника (HTML-отчёты + index.html)
+cargo run -p granite-sim --bin granite-twin -- us-suite --out out/us-suite
+
+# Один сценарий
+cargo run -p granite-sim --bin granite-twin -- us-run --scenario crack --out out/us-crack
+
+# Офлайн-анализ CSV и эталон
+cargo run -p granite-host --bin granite-host -- us-reference \
+  --csv out/us-suite/healthy/scan.csv --delay-ns 120 --out reference-us.txt
+cargo run -p granite-host --bin granite-host -- us-analyze \
+  --csv out/us-suite/crack/scan.csv --reference reference-us.txt \
+  --delay-ns 120 --out out/us-host-crack
+
+# Живой приём от ESP32 (без --reference создаст эталон из замера)
+cargo run -p granite-host --bin granite-host -- us-listen \
+  --bind 0.0.0.0:5005 --duration 10 --delay-ns 120 --out out/us-live</code></pre>
+
+  <h3>Файлы реализации</h3>
+  <table>
+    <thead><tr><th>Часть</th><th>Файлы</th></tr></thead>
+    <tbody>
+      <tr><td>Протокол</td><td><code>crates/granite-protocol/src/lib.rs</code> — <code>PacketKind::Ultrasound</code>, <code>UltrasoundShot</code> (48 байт), CRC32</td></tr>
+      <tr><td>Ядро УЗ-анализа</td><td><code>crates/granite-core/src/ultrasound.rs</code> — скорости, <code>pick_first_arrival</code>, эталон, классификатор, C-скан</td></tr>
+      <tr><td>Отчёты</td><td><code>crates/granite-core/src/us_report.rs</code> — HTML, SVG C-карты и A-скана, CSV</td></tr>
+      <tr><td>Цифровой двойник</td><td><code>crates/granite-sim/src/ultrasound.rs</code> — 8 сценариев, сетка, шум, сеть, A-скан</td></tr>
+      <tr><td>CLI</td><td><code>crates/granite-sim/src/bin/granite-twin.rs</code> (<code>us-list/us-run/us-suite</code>), <code>crates/granite-host/src/bin/granite-host.rs</code> (<code>us-listen/us-analyze/us-reference</code>)</td></tr>
+      <tr><td>Прошивка</td><td><code>firmware/granite-firmware/src/ultrasound.rs</code>, режим <code>GRANITE_MODE=ultrasound</code> в <code>main.rs</code></td></tr>
+      <tr><td>Документация</td><td><code>docs/ultrasound.ru.md</code>, этот отчёт, <code>bom/ultrasound-bom.csv</code>, <code>docs/protocol.md</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="bom">
+  <h2>11. Закупка компонентов</h2>
+  <p class="small muted">Цены — ориентир на Ozon/AliExpress (Ozon обычно в 1,5–3 раза дороже AliExpress за то же самое). Точные ссылки на товары не приводятся: маркетплейсы закрыты от автоматического поиска; в таблице — поисковые запросы. Полная версия: <code>bom/ultrasound-bom.csv</code>.</p>
+  <h3>Этап 1 — MVP сквозного прозвучивания (≈ 2–3,5 тыс. ₽)</h3>
+  <table>
+    <thead><tr><th>Компонент</th><th>Запрос (Ozon / AliExpress)</th><th class="num">Кол-во</th><th>Цена</th></tr></thead>
+    <tbody>
+      <tr><td>ESP32 DevKitC (WROOM-32)</td><td>«ESP32 DevKitC»</td><td class="num">1</td><td>500–900 ₽</td></tr>
+      <tr><td>УЗ-датчики 40 кГц, пара TX/RX</td><td>«ультразвуковой датчик 40 кГц пара» / «40kHz ultrasonic transducer pair»</td><td class="num">1 пара</td><td>150–400 ₽</td></tr>
+      <tr><td>TC4427 (драйвер пульсера)</td><td>«TC4427»</td><td class="num">2</td><td>100–200 ₽</td></tr>
+      <tr><td>NE5532 (ОУ приёмника)</td><td>«NE5532»</td><td class="num">4</td><td>100–200 ₽</td></tr>
+      <tr><td>LM311 (компаратор)</td><td>«LM311»</td><td class="num">2</td><td>100–200 ₽</td></tr>
+      <tr><td>Набор R/C/диодов (1N4148, BAT85, BAV99)</td><td>«набор резисторов конденсаторов диодов»</td><td class="num">1</td><td>300–500 ₽</td></tr>
+      <tr><td>Макетка, провода дюпон, BNC</td><td>«макетная плата беспаечная провода дюпон»</td><td class="num">1</td><td>400–700 ₽</td></tr>
+      <tr><td>Гель для УЗИ 250 мл</td><td>«гель для узи 250 мл»</td><td class="num">1</td><td>200–400 ₽</td></tr>
+      <tr><td>Питание 12 В (XL6009 / 18650)</td><td>«XL6009 повышающий преобразователь»</td><td class="num">1</td><td>300–600 ₽</td></tr>
+      <tr><td>Гранитная плитка / обрезок</td><td>обрезок в строймагазине</td><td class="num">1–2</td><td>100–500 ₽</td></tr>
+      <tr><td>Осциллограф (очень желательно)</td><td>«DSO138 осциллограф» / «FNIRSI 1013D»</td><td class="num">1</td><td>1 000–6 000 ₽</td></tr>
+    </tbody>
+  </table>
+  <h3>Этап 2 — «как у Pundit» (≈ 6–10 тыс. ₽)</h3>
+  <table>
+    <thead><tr><th>Компонент</th><th>Запрос</th><th class="num">Кол-во</th><th>Цена</th></tr></thead>
+    <tbody>
+      <tr><td>УЗ-датчики 54 кГц для бетона (металлический корпус)</td><td>«ультразвуковой датчик 54 кГц бетон» / «54kHz ultrasonic transducer concrete»</td><td class="num">2</td><td>1 500–4 000 ₽/шт</td></tr>
+      <tr><td>Прижимной держатель / струбцина с пружиной</td><td>«струбцина с пружиной» или изготовить</td><td class="num">1</td><td>500–1 500 ₽</td></tr>
+    </tbody>
+  </table>
+  <h3>Этап 3 — апгрейд до эхо-толщинометрии / «УЗИ» (≈ 5–15 тыс. ₽)</h3>
+  <table>
+    <thead><tr><th>Компонент</th><th>Запрос</th><th>Цена</th></tr></thead>
+    <tbody>
+      <tr><td>Двухэлементный датчик 2,5 МГц</td><td>«датчик ультразвуковой 2.5 МГц двухэлементный» / «dual element ultrasonic transducer 2.5MHz»</td><td>1 500–3 500 ₽</td></tr>
+      <tr><td>TDC1000 + TDC7200</td><td>«TDC1000 TDC7200»</td><td>1 000–3 000 ₽</td></tr>
+      <tr><td>Быстрый ОУ (AD8055/AD8056), TLV3501</td><td>«AD8055», «TLV3501»</td><td>300–800 ₽</td></tr>
+      <tr><td>Буст/трансформатор для 50–100 В</td><td>«XL6009», «импульсный трансформатор»</td><td>500–1 500 ₽</td></tr>
+      <tr><td>Готовый китайский толщиномер (эталон для сравнения)</td><td>«ультразвуковой толщиномер»</td><td>3 000–8 000 ₽</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="plan">
+  <h2>12. План работ и чек-лист bring-up</h2>
+  <ol>
+    <li><b>Софт + цифровой двойник — сделано:</b> протокол, ядро, двойник 8/8, отчёты, хост, скелет прошивки.</li>
+    <li><b>Макет (1–2 недели):</b> 40 кГц пара + TC4427 + NE5532 + LM311 на макетке.
+      <ul>
+        <li>осциллографом проверить пачку на выходе GPIO25/TC4427;</li>
+        <li>TX → RX по воздуху (10–20 см): увидеть усиленный сигнал на выходе NE5532;</li>
+        <li>компаратор + GPIO34: измерить TOF в воздухе и сверить с <code>V ≈ 343 м/с</code>.</li>
+      </ul>
+    </li>
+    <li><b>Плита:</b> прижать датчики через гель (сквозь толщину и вдоль), получить скорость 4,5–6 км/с; повторяемость 10 измерений — разброс менее 1 мкс.</li>
+    <li><b>Эталон и контролируемый дефект:</b> здоровая плита → эталон; надпилить/просверлить плитку → падение амплитуды и/или рост TOF.</li>
+    <li><b>54 кГц + крепление + сетка:</b> сканирование, C-карта, сравнение с промышленным прибором (спросить руководителя про Pundit/толщиномер в лаборатории).</li>
+    <li><b>Опция:</b> эхо-толщинометрия (TDC1000/7200) или «ручка» pitch-catch.</li>
+  </ol>
+  <div class="callout">
+    <b>Чек-лист первого включения</b>
+    <ol>
+      <li>Проверить 3,3 В и 12 В до установки микросхем.</li>
+      <li>Подать синус/пачку с генератора на вход приёмника — увидеть чистый сигнал на выходе усилителя.</li>
+      <li>Проверить пачку на TX (54 кГц, 3 периода).</li>
+      <li>TX→RX по воздуху: TOF ≈ 10–20 см / 343 м/с ≈ 300–600 мкс.</li>
+      <li>Плита через гель: TOF ≈ 4–5 мкс (20 мм) → <code>Vp</code> ≈ 4,5–6 км/с.</li>
+      <li>Измерить delay электроники и передать <code>--delay-ns</code> в хост.</li>
+      <li>10 повторов → разброс; затем эталон и надпиленная плита.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="card" id="risks">
+  <h2>13. Риски и ограничения</h2>
+  <table>
+    <thead><tr><th>Риск</th><th>Меры</th></tr></thead>
+    <tbody>
+      <tr><td>Акустический контакт — главный источник разброса</td><td>гель + постоянное усилие прижима (пружинный держатель), разметка точек сканирования</td></tr>
+      <tr><td>Наводки пульсера на приёмник</td><td>экранирование, короткие земли, развязка питания, бланкирование на время выстрела</td></tr>
+      <tr><td>Дисперсия в тонкой плите 20 мм на 54 кГц (λ ≈ 100 мм)</td><td>метод относительный: строго сравнивать с эталоном той же геометрии и прижима</td></tr>
+      <tr><td>Температурный дрейф скорости</td><td>измерять температуру, сравнивать в одинаковых условиях</td></tr>
+      <tr><td>Опрос компаратора в цикле даёт джиттер</td><td>для курсового — медиана 16 выстрелов; для точности — аппаратный capture (MCPWM/GPTimer) или прерывание</td></tr>
+      <tr><td>Прошивка не запускалась на железе</td><td>первый запуск — по чек-листу, начиная с осциллографа; амплитуда в скелете пока заглушка 0.5</td></tr>
+      <tr><td>Порог классификатора настроен на двойнике</td><td>после первых реальных измерений подстроить <code>UsClassifierConfig</code> и снять новый эталон</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>Важно:</b> это учебный/исследовательский инструмент. Он не является сертифицированным средством НК и не должен быть единственным основанием для приёмки или отбраковки плит.</div>
+</section>
+
+<section class="card" id="sources">
+  <h2>14. Источники и лицензии фото</h2>
+  <h3>Технические источники</h3>
+  <ul>
+    <li>Wikipedia: <a href="https://en.wikipedia.org/wiki/Ultrasonic_testing">Ultrasonic testing</a> (обзор метода, pulse-echo / through-transmission, эталонные блоки).</li>
+    <li>Texas Instruments: TDC1000 (Ultrasonic Sensing Analog Front-End), TDC7200 (Time-to-Digital Converter, 55 пс).</li>
+    <li>Стандарты: EN 14579 (natural stone — sound speed propagation), ASTM C597 / EN 12504-4 (UPV of concrete), EN 1330-4, ISO 5577.</li>
+    <li>Открытые проекты: <a href="https://github.com/Structural-IoT/Open-Source-Ultrasonic-Flaw-Detector-with-Touchscreen">Structural-IoT</a>, <a href="https://github.com/leacog/PLL-ultrasonic-driver">leacog/PLL-ultrasonic-driver</a>, <a href="https://github.com/Yveaux/TDC1000">Yveaux/TDC1000</a>, <a href="https://github.com/Yveaux/TDC7200">Yveaux/TDC7200</a>, <a href="https://github.com/bayesiandog/tdc1000_tdc7200">bayesiandog/tdc1000_tdc7200</a>, <a href="https://hackaday.com/2021/07/06/open-source-ultrasonic-anemometer/">Hackaday: Open Source Ultrasonic Anemometer</a>.</li>
+    <li>Подробные рабочие материалы и результаты: <code>docs/ultrasound.ru.md</code>, <code>docs/protocol.md</code>, <code>bom/ultrasound-bom.csv</code>.</li>
+  </ul>
+  <h3>Фотографии (Wikimedia Commons)</h3>
+  <ul class="credits">
+    <li>«Granite slab up close» — Tomwsulcer, CC0, <a href="https://commons.wikimedia.org/wiki/File:Granite_slab_up_close.jpg">File:Granite slab up close.jpg</a>.</li>
+    <li>«40kHz ultrasonic transducer» — DMGualtieri, CC BY-SA 4.0, <a href="https://commons.wikimedia.org/wiki/File:40kHz_ultrasonic_transducer.jpg">File:40kHz ultrasonic transducer.jpg</a>.</li>
+    <li>«ESP32 Dev Board» — Edwiyanto, CC BY-SA 4.0, <a href="https://commons.wikimedia.org/wiki/File:ESP32_Dev_Board.jpg">File:ESP32 Dev Board.jpg</a>.</li>
+    <li>«Ultrasound gel» — Whispyhistory, CC BY-SA 4.0, <a href="https://commons.wikimedia.org/wiki/File:Ultrasound_gel.jpg">File:Ultrasound gel.jpg</a>.</li>
+    <li>«Piezoelectric crystal transducer» — Jstapko, CC BY-SA 3.0, <a href="https://commons.wikimedia.org/wiki/File:Piezoelectric_crystal_transducer.JPG">File:Piezoelectric crystal transducer.JPG</a>.</li>
+  </ul>
+  <p class="small muted">Схемы и чертежи на рис. 1–5 выполнены автором отчёта в виде SVG и носят учебный характер; номиналы проверять при настройке макета. Фото используются по свободным лицензиям Wikimedia Commons с указанием авторства.</p>
+</section>
+
+<footer>Курсовой проект «Разработка управляющей программы системы неразрушающего контроля гранитных плит» · ультразвуковая ветка · документ для внутреннего обсуждения</footer>
+</div>
+</body>
+</html>
